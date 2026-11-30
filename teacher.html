@@ -1,28 +1,132 @@
 <!doctype html>
 <html lang="vi">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teacher dashboard</title>
-<link rel="stylesheet" href="assets/css/styles.css">
-
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6fc">
+    <title>Tiến độ học sinh · Mirona English</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./assets/css/teacher.css">
+</head>
 <body>
-    <main class="page-shell" style="padding:24px 0">
-        <h1>Teacher Dashboard</h1>
-        <p>Mirona English · Kết quả học sinh</p>
-        <form id="login" class="game-card">
-            <input name="email" type="email" placeholder="Email giáo viên" autocomplete="username" required>
-            <input name="password" type="password" placeholder="Mật khẩu quản trị" autocomplete="current-password" required>
-            <button class="button button-primary">Đăng nhập quản trị</button>
-        </form>
-        <p id="status" role="status"></p>
-        <section id="dashboard" hidden><button id="logout" class="button button-soft">Đăng xuất</button> <button
-                id="refresh" class="button button-soft">Làm mới</button> <button id="export"
-                class="button button-primary">CSV</button>
-            <p><label>Lesson <select id="lesson-filter"><option value="all">Tất cả</option><option value="alphabet">Lesson 1 – Alphabet</option><option value="numbers">Lesson 2 – Numbers</option></select></label></p><p><label>Học sinh <select id="filter"></select></label></p>
-            <div id="results"></div>
-        </section>
-    </main>
-    <script type="module" src="assets/js/teacher.js"></script>
-</body>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="./index.html">
+                <span class="brand-mark" aria-hidden="true">🌈</span>
+                <span>Mirona <strong>English</strong></span>
+            </a>
+            <button id="logout" class="button button-quiet" type="button" hidden>Đăng xuất</button>
+        </div>
+    </header>
 
+    <main class="shell">
+        <section id="login-panel" class="login-card" hidden>
+            <div class="stat-icon purple" aria-hidden="true">✦</div>
+            <h1>Đăng nhập giáo viên</h1>
+            <p>Theo dõi tiến độ học tập của học sinh.</p>
+            <form id="login">
+                <label>Email giáo viên
+                    <input name="email" type="email" autocomplete="username" required>
+                </label>
+                <label>Mật khẩu
+                    <input name="password" type="password" autocomplete="current-password" required>
+                </label>
+                <button class="button button-primary" id="sign-in" type="submit">Đăng nhập</button>
+            </form>
+        </section>
+        <p id="status" class="page-status" role="status">Đang kiểm tra phiên đăng nhập…</p>
+
+        <div id="dashboard" hidden>
+            <div class="dashboard-heading">
+                <div>
+                    <h1>Tiến độ học sinh</h1>
+                    <p>Theo dõi kết quả luyện tập của lớp qua từng bài học.</p>
+                </div>
+                <div class="actions">
+                    <button id="refresh" class="button button-secondary" type="button"><span aria-hidden="true">↻</span> Làm mới</button>
+                    <button id="export" class="button button-primary" type="button"><span aria-hidden="true">↓</span> Xuất CSV</button>
+                </div>
+            </div>
+
+            <section class="stats" aria-label="Tổng quan lớp">
+                <article class="stat-card">
+                    <div class="stat-icon purple" aria-hidden="true">👥</div>
+                    <div><strong id="student-count">0</strong><span>Học sinh</span></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon lilac" aria-hidden="true">Aa</div>
+                    <div><strong id="alphabet-count">0</strong><span>Đã hoàn thành Alphabet</span></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon mint" aria-hidden="true">123</div>
+                    <div><strong id="numbers-count">0</strong><span>Đã hoàn thành Numbers</span></div>
+                </article>
+            </section>
+
+            <section class="roster" aria-labelledby="roster-title">
+                <div class="roster-toolbar">
+                    <div>
+                        <h2 id="roster-title">Danh sách học sinh</h2>
+                        <p id="roster-count" aria-live="polite"></p>
+                    </div>
+                    <div class="filters">
+                        <label class="search">
+                            <span class="sr-only">Tìm tên học sinh</span>
+                            <span aria-hidden="true">⌕</span>
+                            <input id="student-search" type="search" placeholder="Tìm tên học sinh" autocomplete="off">
+                        </label>
+                        <label>
+                            <span class="sr-only">Lọc theo lớp</span>
+                            <select id="class-filter">
+                                <option value="">Tất cả lớp</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span class="sr-only">Lọc theo bài học</span>
+                            <select id="lesson-filter">
+                                <option value="all">Tất cả bài học</option>
+                                <option value="alphabet">Alphabet</option>
+                                <option value="numbers">Numbers</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <table id="student-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Học sinh</th>
+                            <th id="alphabet-column" scope="col">Alphabet</th>
+                            <th id="numbers-column" scope="col">Numbers</th>
+                            <th scope="col">Kết quả gần nhất</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students"></tbody>
+                </table>
+                <p id="empty" class="empty" hidden></p>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="student-detail" aria-labelledby="detail-title">
+        <header class="detail-heading">
+            <div>
+                <h2 id="detail-title"></h2>
+                <p id="detail-context"></p>
+            </div>
+            <form method="dialog">
+                <button class="button button-secondary close-detail" aria-label="Đóng chi tiết" autofocus>×</button>
+            </form>
+        </header>
+        <div class="detail-content" id="detail-content"></div>
+    </dialog>
+
+    <script>
+        if (location.protocol === 'file:') {
+            const status = document.getElementById('status');
+            status.textContent = 'Hãy mở Teacher Dashboard qua máy chủ Vite. Chạy npm run dev rồi mở /teacher.html tại địa chỉ Vite hiển thị.';
+            status.classList.add('error');
+        }
+    </script>
+    <script type="module" src="./assets/js/teacher.js"></script>
+</body>
 </html>

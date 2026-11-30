@@ -1,5 +1,5 @@
 import { loadSavedState } from "./core/storage.js";
-import { getStudentProfile, saveStudentProfile } from "./services/student-profile.js";
+import { formatStudentProfile, getStudentProfile, saveStudentProfile } from "./services/student-profile.js";
 
 const form = document.querySelector("#student-profile");
 const input = document.querySelector("#student-name");
@@ -8,7 +8,7 @@ const lessonPages = { alphabet: "./alphabet.html", numbers: "./numbers.html" };
 const buttons = Array.from(form.elements).filter((element) => element.type === "submit");
 
 function showSavedName() {
-  input.value = getStudentProfile()?.display_name || loadSavedState().learnerName || "";
+  input.value = formatStudentProfile(getStudentProfile()) || loadSavedState().learnerName || "";
 }
 
 showSavedName();
@@ -28,15 +28,15 @@ form.addEventListener("submit", async (event) => {
   const lesson = lessonPages[event.submitter?.value];
   input.readOnly = true;
   buttons.forEach((button) => { button.disabled = true; });
-  status.textContent = "Saving your name…";
+  status.textContent = "Đang lưu thông tin…";
 
   try {
     const profile = await saveStudentProfile(input.value);
-    input.value = profile.display_name;
+    input.value = formatStudentProfile(profile);
     if (lesson) window.location.assign(lesson);
-    else status.textContent = "Your name is saved.";
+    else status.textContent = "Đã lưu tên và lớp.";
   } catch (error) {
-    status.textContent = error.message || "Could not save your name. Please try again.";
+    status.textContent = error.message || "Chưa lưu được tên và lớp. Hãy thử lại.";
     input.focus();
   } finally {
     input.readOnly = false;

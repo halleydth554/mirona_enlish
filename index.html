@@ -16,11 +16,12 @@
             <h1>Hello, little explorer!</h1>
             <p>Choose your adventure today.</p>
             <form id="student-profile">
-                <label for="student-name"><strong>Your name</strong></label>
+                <label for="student-name"><strong>Tên - Lớp</strong></label>
                 <div class="row">
-                    <input id="student-name" name="name" maxlength="40" autocomplete="given-name" required>
-                    <button type="submit">Save name</button>
+                    <input id="student-name" name="student" maxlength="83" placeholder="Huong - G1 01" autocomplete="off" aria-describedby="student-format" required>
+                    <button type="submit">Lưu thông tin</button>
                 </div>
+                <p id="student-format" class="status">Ví dụ: Huong - G1 01</p>
                 <p id="profile-status" class="status" role="status"></p>
             </form>
         </section>

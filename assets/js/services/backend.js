@@ -22,20 +22,22 @@ export function getSavedStudent(){
 export async function db(){
   if(!online) throw Error('Supabase chưa được cấu hình');
   if(!client){
-    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const {createClient}=await import('@supabase/supabase-js');
     client=createClient(config.url,config.key,{auth:{persistSession:true,storageKey:'alphabet-supabase'}});
   }
   return client;
 }
 export function check(result){if(result.error) throw result.error; return result.data;}
 
-export async function login(name) {
+export async function login(name, className) {
   const c=await db();
-  const cleanName=String(name||'').trim().replace(/\s+/g,' ').slice(0,40);
-  if(!cleanName) throw Error('Please enter a student name');
-  const result=await c.rpc('register_student',{p_device_id:getDeviceId(),p_name:cleanName});
+  const result=await c.rpc('register_student',{
+    p_device_id:getDeviceId(),
+    p_name:name,
+    p_class_name:className
+  });
   if(result.error?.message?.includes('Could not find the function public.register_student')){
-    throw Error('Supabase chưa có hàm register_student. Hãy chạy nội dung supabase/setup.sql trong SQL Editor, đợi vài giây rồi thử lại.');
+    throw Error('Supabase chưa hỗ trợ lưu lớp. Giáo viên cần chạy supabase/student_class_migration.sql trước.');
   }
   const student=check(result);
   const value=Array.isArray(student)?student[0]:student;

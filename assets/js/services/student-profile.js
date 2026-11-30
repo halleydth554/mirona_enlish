@@ -1,6 +1,18 @@
 import { getSavedStudent, login, online } from "./backend.js";
 
 const LOCAL_NAME_KEY = "mirona-english:student-name";
+const LOCAL_PROFILE_KEY = "mirona-english:student-profile";
+
+export function studentClassName(profile) {
+  const name = profile?.class_name?.trim().replace(/\s+/gu, " ") || "";
+  return name === "Alphabet" ? "" : name.toUpperCase();
+}
+
+export function formatStudentProfile(profile) {
+  if (!profile) return "";
+  const className = studentClassName(profile);
+  return className ? `${profile.display_name} - ${className}` : profile.display_name;
+}
 
 export function getStudentProfile() {
   if (online) {
@@ -8,20 +20,32 @@ export function getStudentProfile() {
     return student?.id && student.display_name ? student : null;
   }
 
-  const name = localStorage.getItem(LOCAL_NAME_KEY) || getSavedStudent()?.display_name;
-  return name ? { display_name: name } : null;
+  try {
+    const profile = JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY));
+    if (profile?.display_name && profile.class_name) return profile;
+  } catch {
+    // Fall back to the profile stored before class names were introduced.
+  }
+  const name = localStorage.getItem(LOCAL_NAME_KEY);
+  return name ? { display_name: name } : getSavedStudent();
 }
 
-export async function saveStudentProfile(name) {
-  const cleanName = name.trim().replace(/\s+/g, " ").slice(0, 40);
-  if (!cleanName) throw new Error("Please enter your name.");
+export async function saveStudentProfile(value) {
+  const match = /^(.+) [-–—] (.+)$/u.exec(value.trim().replace(/\s+/gu, " "));
+  if (!match) throw new Error("Hãy nhập theo mẫu Tên - Lớp, ví dụ Huong - G1 01.");
+  const [, name, classValue] = match;
+  const className = classValue.toUpperCase();
+  if (Array.from(name).length > 40 || Array.from(className).length > 40) {
+    throw new Error("Tên và lớp được dùng tối đa 40 ký tự mỗi mục.");
+  }
 
   const current = getStudentProfile();
-  if (current?.display_name === cleanName) return current;
-  if (online) return login(cleanName);
+  if (current?.display_name === name && studentClassName(current) === className) return current;
+  if (online) return login(name, className);
 
-  localStorage.setItem(LOCAL_NAME_KEY, cleanName);
-  return { display_name: cleanName };
+  const profile = { display_name: name, class_name: className };
+  localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile));
+  return profile;
 }
 
 export function enterLesson() {
@@ -29,7 +53,7 @@ export function enterLesson() {
   if (!profile) window.location.replace("./index.html");
 
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted && getStudentProfile()?.display_name !== profile?.display_name) {
+    if (event.persisted && formatStudentProfile(getStudentProfile()) !== formatStudentProfile(profile)) {
       window.location.reload();
     }
   });

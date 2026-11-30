@@ -1,144 +1,373 @@
 import { db, check } from './services/backend.js';
+import { studentClassName } from './services/student-profile.js';
 import { GAME_CATALOG } from './data/lesson.js';
 
 const $ = id => document.getElementById(id);
-const status = $('status');
-const numberGames = ['numbers_balloon','numbers_memory','numbers_collector','numbers_dice','numbers_spelling'];
-const challenges = new Set([...GAME_CATALOG.map(game => game.id), ...numberGames]);
-const lessonOf = a => a.challenge.startsWith('numbers_') ? 'numbers' : 'alphabet';
-const lessonMatch = a => $('lesson-filter').value === 'all' || lessonOf(a) === $('lesson-filter').value;
-const countGames = () => $('lesson-filter').value === 'all' ? challenges.size : $('lesson-filter').value === 'numbers' ? numberGames.length : GAME_CATALOG.length;
-let rows = [];
+const lessons = {
+  alphabet: { title: 'Alphabet', games: GAME_CATALOG.map(({ id, title }) => [id, title]) },
+  numbers: {
+    title: 'Numbers',
+    games: [
+      ['numbers_balloon', 'Balloon Pop'],
+      ['numbers_memory', 'Number Memory'],
+      ['numbers_collector', 'Fruit Collector'],
+      ['numbers_dice', 'Magic Dice'],
+      ['numbers_spelling', 'Treasure Code']
+    ]
+  }
+};
+const lessonIds = Object.keys(lessons);
+const games = new Map(lessonIds.flatMap(lesson => lessons[lesson].games.map(
+  ([id, title]) => [id, { title, lesson }]
+)));
+const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+const nameOrder = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
+const unassigned = 'Chưa có lớp';
 let students = [];
+let attemptsByStudent = new Map();
+let teacherSession = false;
 
-const node = (tag, text) => {
+function node(tag, text, className) {
   const element = document.createElement(tag);
   if (text != null) element.textContent = text;
+  if (className) element.className = className;
   return element;
-};
+}
+
+async function allRows(query) {
+  const size = 500;
+  const rows = [];
+  for (let offset = 0; ; offset += size) {
+    const page = check(await query().range(offset, offset + size - 1));
+    rows.push(...page);
+    if (page.length < size) return rows;
+  }
+}
 
 async function load() {
   const client = await db();
-  const { data } = await client.auth.getSession();
-  if (!data.session) return;
+  const { session } = check(await client.auth.getSession());
+  if (!session) {
+    clearDashboard();
+    return;
+  }
 
-  const teacher = check(await client.from('teachers').select('id').eq('id', data.session.user.id).maybeSingle());
-  if (!teacher) throw Error('Không có quyền giáo viên');
+  const teacher = check(await client.from('teachers').select('id').eq('id', session.user.id).maybeSingle());
+  if (!teacher) {
+    clearDashboard();
+    throw new Error('Tài khoản này chưa có quyền giáo viên.');
+  }
 
-  students = check(await client.from('students').select('*'));
-  rows = check(await client.from('game_attempts').select('*').order('started_at', { ascending: false }))
-    .filter(attempt => challenges.has(attempt.challenge));
-  $('login').hidden = true;
-  $('dashboard').hidden = false;
-
-  const filter = $('filter');
-  filter.replaceChildren(new Option('Tất cả', ''));
-  students.forEach(student => filter.add(new Option(student.display_name, student.id)));
+  const [studentRows, attemptRows] = await Promise.all([
+    allRows(() => client.from('students').select('id, display_name, class_name').order('id')),
+    allRows(() => client.from('game_attempts')
+      .select('id, student_id, challenge, started_at, completed_at, score, results, stars')
+      .order('started_at', { ascending: false }).order('id'))
+  ]);
+  students = studentRows.map(student => ({ ...student, className: studentClassName(student) }))
+    .sort((a, b) => {
+      if (Boolean(a.className) !== Boolean(b.className)) return a.className ? -1 : 1;
+      return nameOrder.compare(a.className, b.className) || nameOrder.compare(a.display_name, b.display_name);
+    });
+  attemptsByStudent = new Map(students.map(student => [student.id, []]));
+  for (const attempt of attemptRows) {
+    if (games.has(attempt.challenge)) attemptsByStudent.get(attempt.student_id)?.push(attempt);
+  }
+  teacherSession = true;
+  renderClassFilter();
   render();
 }
 
+function clearDashboard() {
+  teacherSession = false;
+  students = [];
+  renderClassFilter();
+  attemptsByStudent = new Map();
+  if ($('student-detail').open) $('student-detail').close();
+  $('students').replaceChildren();
+  $('detail-content').replaceChildren();
+  $('detail-title').textContent = '';
+  $('detail-context').textContent = '';
+}
+
+const lessonAttempts = (attempts, lesson) => attempts.filter(attempt => games.get(attempt.challenge).lesson === lesson);
+const activeLessons = () => $('lesson-filter').value === 'all' ? lessonIds : [$('lesson-filter').value];
+const answers = attempt => Array.isArray(attempt.results) ? attempt.results : [];
+const completedCount = attempts => new Set(attempts.filter(attempt => attempt.completed_at).map(attempt => attempt.challenge)).size;
+
 function accuracy(attempt) {
-  const firstAttempts = attempt.results.filter(result => result.try === 1);
-  return firstAttempts.length
-    ? `${Math.round(firstAttempts.filter(result => result.correct).length / firstAttempts.length * 100)}%`
-    : '—';
+  const firstByRound = new Map();
+  for (const answer of answers(attempt)) {
+    if (answer.round != null && !firstByRound.has(answer.round)) firstByRound.set(answer.round, answer);
+  }
+  const first = [...firstByRound.values()];
+  return first.length ? `${Math.round(100 * first.filter(answer => answer.correct === true).length / first.length)}%` : '—';
+}
+
+function normalizeName(name) {
+  return name.trim().toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+}
+
+function renderClassFilter() {
+  const filter = $('class-filter');
+  const previous = filter.value;
+  const classes = new Set(students.map(student => student.className));
+  filter.replaceChildren(new Option('Tất cả lớp', ''),
+    ...[...classes].map(name => new Option(name || unassigned, `class:${name}`)));
+  if ([...filter.options].some(option => option.value === previous)) filter.value = previous;
+}
+
+function studentsInSelectedClass() {
+  const selected = $('class-filter').value;
+  return selected ? students.filter(student => `class:${student.className}` === selected) : students;
+}
+
+function matchingStudents(classStudents) {
+  const search = normalizeName($('student-search').value);
+  return search ? classStudents.filter(student => normalizeName(student.display_name).includes(search)) : classStudents;
+}
+
+function progressCell(lesson, attempts) {
+  const { title, games: lessonGames } = lessons[lesson];
+  const count = completedCount(attempts);
+  const complete = count === lessonGames.length;
+  const state = complete ? 'Hoàn thành' : attempts.length ? 'Chưa hoàn thành' : 'Chưa có kết quả';
+  const cell = node('td', null, 'progress-cell');
+  cell.dataset.label = title;
+
+  const label = node('div', null, 'progress-label');
+  label.append(node('strong', `${count}/${lessonGames.length} trò`), node('small', state, complete ? 'complete' : ''));
+  const bar = node('progress', null, `progress-track ${lesson}`);
+  bar.max = lessonGames.length;
+  bar.value = count;
+  bar.setAttribute('aria-label', `Tiến độ ${title}`);
+  cell.append(label, bar);
+  return cell;
 }
 
 function render() {
-  const root = $('results');
-  root.replaceChildren();
+  const selected = activeLessons();
+  const classStudents = studentsInSelectedClass();
+  const visible = matchingStudents(classStudents);
+  const complete = { alphabet: 0, numbers: 0 };
+  const list = document.createDocumentFragment();
+  const visibleIds = new Set(visible.map(student => student.id));
+  let hasResults = false;
 
-  for (const student of students.filter(item => !$('filter').value || item.id === $('filter').value)) {
-    const card = node('section');
-    card.className = 'game-card';
-    card.style.cssText = 'text-align:left;margin:16px 0';
-    card.append(node('h2', `${student.display_name} · ${student.class_name}`));
-
-    const attempts = rows.filter(attempt => attempt.student_id === student.id && lessonMatch(attempt));
-    const completed = new Set(
-      attempts
-        .filter(attempt => attempt.completed_at && challenges.has(attempt.challenge))
-        .map(attempt => attempt.challenge)
-    );
-    card.append(node('p', `Hoàn thành ${completed.size}/${countGames()} challenge`));
-
-    const best = new Map();
-    const mistakes = {};
-    for (const a of attempts) {
-      if (a.completed_at) best.set(a.challenge, Math.max(best.get(a.challenge) || 0, a.stars || 0));
-      for (const r of a.results || []) if (!r.correct && r.number) mistakes[r.number] = (mistakes[r.number] || 0) + 1;
+  classStudents.forEach((student, index) => {
+    const attempts = attemptsByStudent.get(student.id);
+    const byLesson = Object.fromEntries(lessonIds.map(lesson => [lesson, lessonAttempts(attempts, lesson)]));
+    for (const lesson of lessonIds) {
+      if (completedCount(byLesson[lesson]) === lessons[lesson].games.length) complete[lesson]++;
     }
-    card.append(node('p', `Sao tốt nhất: ${[...best.values()].reduce((a,b)=>a+b,0)} · Lượt chơi: ${attempts.length}`));
-    if (Object.keys(mistakes).length) card.append(node('p', 'Số thường sai: ' + Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`${n} (${c})`).join(', ')));
-    for (const attempt of attempts) {
-      const details = node('details');
-      details.style.margin = '12px 0';
-      details.append(node('summary', `${attempt.challenge} · ${new Date(attempt.started_at).toLocaleString()} · ${attempt.completed_at ? 'Hoàn thành' : 'Đang làm'} · ${accuracy(attempt)} đúng lần đầu`));
+    if (!visibleIds.has(student.id)) return;
 
-      for (const result of attempt.results) {
-        details.append(node('p', `${result.round}. ${result.question} | ${result.answer} → ${result.expected} ${result.correct ? '✓' : '✗'} (lần ${result.try})`));
+    const initials = student.display_name.trim().split(/\s+/u).slice(-2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('vi');
+    const button = node('button', null, 'student-button');
+    button.type = 'button';
+    button.dataset.student = student.id;
+    button.setAttribute('aria-haspopup', 'dialog');
+    const avatar = node('span', initials, `avatar ${['lilac', 'mint', 'purple'][index % 3]}`);
+    avatar.setAttribute('aria-hidden', 'true');
+    const arrow = node('span', '›', 'student-arrow');
+    arrow.setAttribute('aria-hidden', 'true');
+    const identity = node('span', null, 'student-identity');
+    identity.append(node('span', student.display_name, 'student-name'), node('span', student.className || unassigned, 'student-class'));
+    button.append(avatar, identity, arrow);
+    const name = node('td', null, 'student-cell');
+    name.append(button);
+
+    let last = '';
+    for (const lesson of selected) {
+      for (const attempt of byLesson[lesson]) {
+        const recorded = attempt.completed_at || attempt.started_at;
+        if (recorded > last) last = recorded;
       }
-
-      card.append(details);
     }
+    const recent = node('td', last ? dateFormat.format(new Date(last)) : '—', 'last-result');
+    recent.dataset.label = 'Kết quả gần nhất';
+    if (last) hasResults = true;
+    const row = node('tr');
+    row.append(name, ...selected.map(lesson => progressCell(lesson, byLesson[lesson])), recent);
+    list.append(row);
+  });
 
-    root.append(card);
+  $('student-count').textContent = classStudents.length;
+  for (const lesson of lessonIds) {
+    $(`${lesson}-count`).textContent = complete[lesson];
+    $(`${lesson}-column`).hidden = !selected.includes(lesson);
   }
+  $('students').replaceChildren(list);
+  $('roster-count').textContent = `${visible.length} / ${classStudents.length} học sinh`;
+  $('student-table').hidden = !visible.length;
+  $('empty').hidden = Boolean(visible.length);
+  $('empty').textContent = classStudents.length ? 'Không tìm thấy học sinh theo tên đã nhập.' : 'Chưa có học sinh trong danh sách.';
+  $('export').disabled = !hasResults;
 }
 
-$('login').onsubmit = async event => {
-  event.preventDefault();
-  try {
-    const form = new FormData(event.target);
-    check(await (await db()).auth.signInWithPassword({
-      email: String(form.get('email') || '').trim(),
-      password: String(form.get('password') || '')
-    }));
-    await load();
-  } catch (error) {
-    status.textContent = friendlyLoginError(error.message);
-  }
-};
+function detailSection(title) {
+  const section = node('section', null, 'detail-section');
+  section.append(node('h3', title));
+  return section;
+}
 
-function friendlyLoginError(error) {
-  const message = String(error?.message || error || '').toLowerCase()
-    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  if (message.includes('invalid login credentials')) return 'Tài khoản admin chưa đúng mật khẩu, hoặc chưa tạo tài khoản admin@alphabet.local trong Supabase.';
-  if (message.includes('email not confirmed')) return 'Tài khoản admin chưa được xác nhận. Hãy bật Auto Confirm trong Supabase Auth.';
-  if (message.includes('không có quyền giáo viên')) return 'Tài khoản đã đăng nhập nhưng chưa có UUID trong bảng public.teachers.';
-  if (message.includes('supabase chưa được cấu hình')) return 'Chưa cấu hình Supabase URL và Publishable Key.';
+function practiceSection(attempts) {
+  const mistakes = new Map();
+  for (const attempt of attempts) {
+    for (const answer of answers(attempt)) {
+      if (answer.correct !== false) continue;
+      const topic = answer.number != null ? `Số ${answer.number}` : String(answer.expected ?? '').trim();
+      if (topic) mistakes.set(topic, (mistakes.get(topic) || 0) + 1);
+    }
+  }
+  const section = detailSection('Cần luyện thêm');
+  if (!mistakes.size) {
+    section.append(node('p', 'Chưa ghi nhận câu trả lời sai.', 'muted'));
+    return section;
+  }
+  const list = node('ul', null, 'practice-list');
+  for (const [topic, count] of [...mistakes].sort((a, b) => b[1] - a[1]).slice(0, 5)) {
+    list.append(node('li', `${topic} · ${count} lần sai`));
+  }
+  section.append(list);
+  return section;
+}
+
+function gameSection(lesson, attempts) {
+  const section = detailSection(lessons[lesson].title);
+  for (const [id, title] of lessons[lesson].games) {
+    const gameAttempts = attempts.filter(attempt => attempt.challenge === id);
+    const finished = gameAttempts.filter(attempt => attempt.completed_at);
+    const stars = finished.reduce((best, attempt) => Math.max(best, attempt.stars || 0), 0);
+    const status = finished.length ? `Sao cao nhất ${stars}/3` : 'Chưa hoàn thành';
+    const summary = gameAttempts.length
+      ? `${status} · Đúng lần đầu ở lượt gần nhất ${accuracy(gameAttempts[0])}`
+      : 'Chưa có kết quả';
+    const row = node('div', null, 'game-row');
+    row.append(node('strong', title), node('span', summary, 'muted'));
+    section.append(row);
+  }
+  return section;
+}
+
+function historySection(attempts) {
+  const section = detailSection('Lịch sử chơi');
+  if (!attempts.length) section.append(node('p', 'Chưa có lượt chơi được ghi nhận.', 'muted'));
+  for (const attempt of attempts) {
+    const item = node('details', null, 'history-item');
+    const summary = node('summary');
+    const date = dateFormat.format(new Date(attempt.completed_at || attempt.started_at));
+    const state = attempt.completed_at ? 'Hoàn thành' : 'Chưa hoàn thành';
+    summary.append(node('strong', games.get(attempt.challenge).title),
+      node('span', `${date} · ${state} · Đúng lần đầu ${accuracy(attempt)}`, 'muted'));
+    item.append(summary);
+    item.addEventListener('toggle', () => {
+      if (!item.open || item.childElementCount > 1) return;
+      const list = node('ul');
+      for (const result of answers(attempt)) {
+        const visual = Array.isArray(result.display) ? result.display.join(' ') : result.display;
+        const prompt = [result.question, visual].filter(Boolean).join(' ');
+        list.append(node('li', `Câu ${result.round}. ${prompt} — Trả lời: ${result.answer ?? '—'} · Đáp án: ${result.expected ?? '—'} · ${result.correct ? 'Đúng' : 'Sai'} (lần ${result.try})`));
+      }
+      item.append(list.childElementCount ? list : node('p', 'Chưa có chi tiết câu trả lời.', 'muted'));
+    });
+    section.append(item);
+  }
+  return section;
+}
+
+function showDetail(id) {
+  const student = students.find(item => item.id === id);
+  if (!student) return;
+  const selected = activeLessons();
+  const attempts = attemptsByStudent.get(id).filter(attempt => selected.includes(games.get(attempt.challenge).lesson));
+  $('detail-title').textContent = student.display_name;
+  $('detail-context').textContent = `${student.className || unassigned} · ${selected.map(lesson => lessons[lesson].title).join(' và ')} · ${attempts.length} lượt chơi`;
+  $('detail-content').replaceChildren(practiceSection(attempts),
+    ...selected.map(lesson => gameSection(lesson, lessonAttempts(attempts, lesson))), historySection(attempts));
+  const detail = $('student-detail');
+  detail.scrollTop = 0;
+  detail.showModal();
+}
+
+function friendlyError(error) {
+  const message = error?.message || String(error);
+  if (/invalid login credentials/i.test(message)) return 'Email hoặc mật khẩu chưa đúng.';
+  if (/email not confirmed/i.test(message)) return 'Email giáo viên chưa được xác nhận.';
+  if (/supabase chưa được cấu hình/i.test(message)) return 'Thiếu cấu hình Supabase. Nếu chạy trên máy, hãy mở trang qua npm run dev và kiểm tra các biến Supabase trong .env.';
+  if (/failed to fetch|network/i.test(message)) return 'Không kết nối được dịch vụ đăng nhập hoặc tải kết quả. Hãy kiểm tra mạng rồi thử lại.';
   return message;
 }
 
-$('filter').onchange = render;
-$('lesson-filter').onchange = render;
-$('refresh').onclick = () => load().catch(error => status.textContent = friendlyLoginError(error));
-$('logout').onclick = async () => {
-  await (await db()).auth.signOut();
-  location.reload();
-};
-$('export').onclick = () => {
-  const cell = value => `"${String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
-  const csv = [
-    ['student', 'lesson', 'challenge', 'started', 'completed', 'accuracy', 'score'],
-    ...rows
-      .filter(attempt => lessonMatch(attempt) && (!$('filter').value || attempt.student_id === $('filter').value))
-      .map(attempt => [
-        students.find(student => student.id === attempt.student_id)?.display_name,
-        lessonOf(attempt),
-        attempt.challenge,
-        attempt.started_at,
-        attempt.completed_at,
-        accuracy(attempt),
-        attempt.score
-      ])
-  ].map(row => row.map(cell).join(',')).join('\n');
+async function runAction(message, action) {
+  const status = $('status');
+  const controls = ['sign-in', 'refresh', 'logout'].map($);
+  controls.forEach(button => { button.disabled = true; });
+  status.classList.remove('error');
+  status.textContent = message;
+  const dashboard = $('dashboard');
+  dashboard.setAttribute('aria-busy', 'true');
+  try {
+    await action();
+    status.textContent = '';
+  } catch (error) {
+    status.textContent = friendlyError(error);
+    status.classList.add('error');
+  } finally {
+    dashboard.removeAttribute('aria-busy');
+    dashboard.hidden = !teacherSession;
+    $('login-panel').hidden = teacherSession;
+    $('logout').hidden = !teacherSession;
+    controls.forEach(button => { button.disabled = false; });
+  }
+}
 
+$('login').onsubmit = event => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  runAction('Đang đăng nhập…', async () => {
+    check(await (await db()).auth.signInWithPassword({
+      email: String(form.get('email')).trim(),
+      password: String(form.get('password'))
+    }));
+    await load();
+    if (teacherSession) event.target.reset();
+  });
+};
+$('student-search').oninput = render;
+$('class-filter').onchange = render;
+$('lesson-filter').onchange = render;
+$('students').onclick = event => {
+  const button = event.target.closest('button[data-student]');
+  if (button) showDetail(button.dataset.student);
+};
+$('refresh').onclick = () => runAction('Đang làm mới kết quả…', load);
+$('logout').onclick = () => runAction('Đang đăng xuất…', async () => {
+  check(await (await db()).auth.signOut());
+  clearDashboard();
+  $('student-search').value = '';
+  $('lesson-filter').value = 'all';
+});
+
+$('export').onclick = () => {
+  const selected = activeLessons();
+  const cell = value => `"${String(value ?? '').replace(/^[\s\uFEFF]*[=+\-@\t\r\n]/u, "'$&").replaceAll('"', '""')}"`;
+  const rows = [['student', 'class', 'lesson', 'challenge', 'started', 'completed', 'accuracy', 'score']];
+  for (const student of matchingStudents(studentsInSelectedClass())) {
+    for (const attempt of attemptsByStudent.get(student.id)) {
+      const game = games.get(attempt.challenge);
+      if (!selected.includes(game.lesson)) continue;
+      rows.push([student.display_name, student.className, lessons[game.lesson].title, game.title,
+        attempt.started_at, attempt.completed_at, accuracy(attempt), attempt.score]);
+    }
+  }
+  const csv = rows.map(row => row.map(cell).join(',')).join('\r\n');
   const link = node('a');
-  link.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv' }));
+  const url = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
+  link.href = url;
   link.download = 'mirona-results.csv';
   link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-load().catch(error => status.textContent = friendlyLoginError(error));
+runAction('Đang kiểm tra phiên đăng nhập…', load);
