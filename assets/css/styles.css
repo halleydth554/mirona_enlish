@@ -38,7 +38,10 @@ button:disabled { cursor: default; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
 }
+.homepage-link { text-decoration: none; }
+.lesson-student { font-weight: 800; overflow-wrap: anywhere; }
 .brand {
   display: inline-flex;
   align-items: center;

@@ -8,7 +8,7 @@
 <body>
     <main class="page-shell" style="padding:24px 0">
         <h1>Teacher Dashboard</h1>
-        <p>Alphabet Adventure · Kết quả học sinh</p>
+        <p>Mirona English · Kết quả học sinh</p>
         <form id="login" class="game-card">
             <input name="email" type="email" placeholder="Email giáo viên" autocomplete="username" required>
             <input name="password" type="password" placeholder="Mật khẩu quản trị" autocomplete="current-password" required>
@@ -18,7 +18,7 @@
         <section id="dashboard" hidden><button id="logout" class="button button-soft">Đăng xuất</button> <button
                 id="refresh" class="button button-soft">Làm mới</button> <button id="export"
                 class="button button-primary">CSV</button>
-            <p><label>Học sinh <select id="filter"></select></label></p>
+            <p><label>Lesson <select id="lesson-filter"><option value="all">Tất cả</option><option value="alphabet">Lesson 1 – Alphabet</option><option value="numbers">Lesson 2 – Numbers</option></select></label></p><p><label>Học sinh <select id="filter"></select></label></p>
             <div id="results"></div>
         </section>
     </main>

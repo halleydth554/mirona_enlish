@@ -16,7 +16,7 @@ begin
   end if;
 end $$;
 
-create table if not exists public.game_attempts(id uuid primary key, student_id uuid not null references public.students(id) on delete cascade, challenge text not null check(challenge in ('matching','picture','missing')), started_at timestamptz not null, completed_at timestamptz, score integer not null default 0, rounds integer not null, results jsonb not null default '[]', stars integer not null default 0);
+create table if not exists public.game_attempts(id uuid primary key, student_id uuid not null references public.students(id) on delete cascade, challenge text not null check(challenge in ('matching','picture','missing','numbers_balloon','numbers_memory','numbers_collector','numbers_dice','numbers_spelling')), started_at timestamptz not null, completed_at timestamptz, score integer not null default 0, rounds integer not null, results jsonb not null default '[]', stars integer not null default 0);
 create index if not exists game_attempts_student_id_started_at_idx on public.game_attempts(student_id,started_at desc);
 alter table public.teachers enable row level security;
 alter table public.students enable row level security;

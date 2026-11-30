@@ -19,6 +19,8 @@ export default defineConfig({
                 student: fileURLToPath(
                     new URL('./index.html', import.meta.url)
                 ),
+                alphabet: fileURLToPath(new URL('./alphabet.html', import.meta.url)),
+                numbers: fileURLToPath(new URL('./numbers.html', import.meta.url)),
                 teacher: fileURLToPath(
                     new URL('./teacher.html', import.meta.url)
                 )

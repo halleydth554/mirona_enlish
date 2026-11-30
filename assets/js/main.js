@@ -1,7 +1,8 @@
-import { online, db, check, login, identity, saveAttempt, logoutStudent, getProgress } from "./services/backend.js";
-import { LESSON_WORDS, GAME_CATALOG, LESSON_QUESTION } from "./data/lesson.js";
+import { saveAttempt, getProgress } from "./services/backend.js";
+import { enterLesson } from "./services/student-profile.js";
+import { GAME_CATALOG, LESSON_QUESTION } from "./data/lesson.js";
 import { loadSavedState, saveState } from "./core/storage.js";
-import { speak, setSpeechEnabled, stopSpeech, setPreferredVoice } from "./core/speech.js";
+import { speak, setSpeechEnabled, stopSpeech } from "./core/speech.js";
 import { playCorrectSound, playTryAgainSound, setAudioEnabled } from "./core/audio.js";
 import { createMatchingQuestion } from "./games/matching.js";
 import { createPictureQuestion } from "./games/picture-quest.js";
@@ -9,7 +10,7 @@ import { createMissingLetterQuestion } from "./games/missing-letter.js";
 
 import { renderHome, renderLibrary, renderGameView, renderCompletion, calculateStars } from "./ui/templates.js";
 
-let student = null;
+const student = enterLesson();
 const app = document.querySelector("#app");
 const soundToggle = document.querySelector("#sound-toggle");
 const soundIcon = document.querySelector("#sound-icon");
@@ -18,7 +19,7 @@ const soundLabel = document.querySelector("#sound-label");
 const saved = loadSavedState();
 const state = {
   screen: "home",
-  learnerName: saved.learnerName || "",
+  learnerName: saved.learnerName,
   soundEnabled: saved.soundEnabled !== false,
   voiceName: "Zira",
   completedGames: Object.fromEntries(Object.entries(saved.completedGames || {}).filter(([key])=>GAME_CATALOG.some(game=>game.id===key))),
@@ -28,32 +29,30 @@ const state = {
 
 setAudioEnabled(state.soundEnabled);
 setSpeechEnabled(state.soundEnabled);
-setPreferredVoice("Zira");
 syncSoundButton();
-initialize();
-
-async function initialize(){
- if(!online){render();return;}
- try{student=await identity();if(student){state.learnerName=student.display_name||state.learnerName;persist();const rows=await getProgress();state.completedGames={};for(const r of rows){if(!GAME_CATALOG.some(game=>game.id===r.challenge))continue;const old=state.completedGames[r.challenge];if(!old||r.stars>old.stars)state.completedGames[r.challenge]={stars:r.stars,bestScore:r.score};}render();return;}}catch(e){console.error(e);}
- render();
- showNameEntry();
+if (student) {
+  document.querySelector("#student").textContent = student.display_name;
+  initialize();
 }
 
-function showNameEntry(){
- const existing=app.querySelector('#student-name-entry');
- if(existing){existing.querySelector('input')?.focus();existing.scrollIntoView({behavior:'smooth',block:'center'});return;}
- const panel=document.createElement('section');
- panel.id='student-name-entry';
- panel.className='game-card';
- panel.innerHTML=`<h2>Enter student name</h2><form id="student-name-form"><input class="name-input" name="name" placeholder="Student name" maxlength="40" value="${String(state.learnerName||'').replace(/[&<>"']/g,'')}" required><button class="button button-primary">Save name &amp; start</button><p id="login-error" role="status"></p></form>`;
- app.prepend(panel);
- panel.querySelector('form').onsubmit=async e=>{
-  e.preventDefault();
-  const name=new FormData(e.target).get('name');
-  try{await login(name);student=await identity();state.learnerName=student?.display_name||String(name).trim();persist();await initialize();}
-  catch(err){panel.querySelector('#login-error').textContent=err.message;}
- };
- panel.querySelector('input')?.focus();
+async function initialize() {
+  if (student.id) {
+    try {
+      const rows = await getProgress();
+      const completedGames = {};
+      for (const row of rows) {
+        if (!GAME_CATALOG.some((game) => game.id === row.challenge)) continue;
+        const previous = completedGames[row.challenge];
+        if (!previous || row.stars > previous.stars) {
+          completedGames[row.challenge] = { stars: row.stars, bestScore: row.score };
+        }
+      }
+      state.completedGames = completedGames;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  render();
 }
 
 function persist() {
@@ -70,7 +69,7 @@ function syncSoundButton() {
 function render() {
   if (state.screen === "home") {
     app.innerHTML = renderHome(state);
-    if(online){const toolbar=document.createElement("div");toolbar.className="student-name-toolbar";const b=document.createElement("button");b.className="button student-name-button";b.type="button";b.textContent="Change student name";b.onclick=()=>showNameEntry();toolbar.append(b);app.append(toolbar);}else{app.insertAdjacentHTML("afterbegin",'<p class="parent-note">Local demo – kết quả chưa gửi giáo viên.</p>');}
+    if (!student.id) app.insertAdjacentHTML("afterbegin", '<p class="parent-note">Local demo – kết quả chưa gửi giáo viên.</p>');
   } else if (state.screen === "library") {
     app.innerHTML = renderLibrary();
   } else if (state.screen === "game") {
@@ -173,7 +172,7 @@ async function nextRound() {
   if (!session?.answered) return;
 
   if(session.saving)return;session.saving=true;
-  try{if(online){if(session.round===session.totalRounds){session.completedAt=new Date().toISOString();session.stars=calculateStars(session.score,session.totalRounds);}await saveAttempt(session);}}catch(e){alert("Chưa lưu được kết quả. Bấm Next để thử lại: "+e.message);session.saving=false;session.completedAt=null;return false;}
+  try{if(student.id){if(session.round===session.totalRounds){session.completedAt=new Date().toISOString();session.stars=calculateStars(session.score,session.totalRounds);}await saveAttempt(session);}}catch(e){alert("Chưa lưu được kết quả. Bấm Next để thử lại: "+e.message);session.saving=false;session.completedAt=null;return false;}
   session.saving=false;if(state.session!==session)return false;
   if (session.round >= session.totalRounds) {
     finishGame();
@@ -255,12 +254,6 @@ function handleClick(event) {
 
 app.addEventListener("click", handleClick);
 
-app.addEventListener("input", (event) => {
-  if (event.target.id !== "learner-name") return;
-  state.learnerName = event.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 10);
-  persist();
-});
-
 soundToggle.addEventListener("click", () => {
   state.soundEnabled = !state.soundEnabled;
   setAudioEnabled(state.soundEnabled);
@@ -272,5 +265,10 @@ soundToggle.addEventListener("click", () => {
   }
 });
 
-window.addEventListener("pagehide", persist);
+if (student) {
+  window.addEventListener("pagehide", () => {
+    stopSpeech();
+    persist();
+  });
+}
 

@@ -3,7 +3,11 @@ import { GAME_CATALOG } from './data/lesson.js';
 
 const $ = id => document.getElementById(id);
 const status = $('status');
-const challenges = new Set(GAME_CATALOG.map(game => game.id));
+const numberGames = ['numbers_balloon','numbers_memory','numbers_collector','numbers_dice','numbers_spelling'];
+const challenges = new Set([...GAME_CATALOG.map(game => game.id), ...numberGames]);
+const lessonOf = a => a.challenge.startsWith('numbers_') ? 'numbers' : 'alphabet';
+const lessonMatch = a => $('lesson-filter').value === 'all' || lessonOf(a) === $('lesson-filter').value;
+const countGames = () => $('lesson-filter').value === 'all' ? challenges.size : $('lesson-filter').value === 'numbers' ? numberGames.length : GAME_CATALOG.length;
 let rows = [];
 let students = [];
 
@@ -50,14 +54,22 @@ function render() {
     card.style.cssText = 'text-align:left;margin:16px 0';
     card.append(node('h2', `${student.display_name} · ${student.class_name}`));
 
-    const attempts = rows.filter(attempt => attempt.student_id === student.id);
+    const attempts = rows.filter(attempt => attempt.student_id === student.id && lessonMatch(attempt));
     const completed = new Set(
       attempts
         .filter(attempt => attempt.completed_at && challenges.has(attempt.challenge))
         .map(attempt => attempt.challenge)
     );
-    card.append(node('p', `Hoàn thành ${completed.size}/${GAME_CATALOG.length} challenge`));
+    card.append(node('p', `Hoàn thành ${completed.size}/${countGames()} challenge`));
 
+    const best = new Map();
+    const mistakes = {};
+    for (const a of attempts) {
+      if (a.completed_at) best.set(a.challenge, Math.max(best.get(a.challenge) || 0, a.stars || 0));
+      for (const r of a.results || []) if (!r.correct && r.number) mistakes[r.number] = (mistakes[r.number] || 0) + 1;
+    }
+    card.append(node('p', `Sao tốt nhất: ${[...best.values()].reduce((a,b)=>a+b,0)} · Lượt chơi: ${attempts.length}`));
+    if (Object.keys(mistakes).length) card.append(node('p', 'Số thường sai: ' + Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`${n} (${c})`).join(', ')));
     for (const attempt of attempts) {
       const details = node('details');
       details.style.margin = '12px 0';
@@ -99,6 +111,7 @@ function friendlyLoginError(error) {
 }
 
 $('filter').onchange = render;
+$('lesson-filter').onchange = render;
 $('refresh').onclick = () => load().catch(error => status.textContent = friendlyLoginError(error));
 $('logout').onclick = async () => {
   await (await db()).auth.signOut();
@@ -107,11 +120,12 @@ $('logout').onclick = async () => {
 $('export').onclick = () => {
   const cell = value => `"${String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
   const csv = [
-    ['student', 'challenge', 'started', 'completed', 'accuracy', 'score'],
+    ['student', 'lesson', 'challenge', 'started', 'completed', 'accuracy', 'score'],
     ...rows
-      .filter(attempt => !$('filter').value || attempt.student_id === $('filter').value)
+      .filter(attempt => lessonMatch(attempt) && (!$('filter').value || attempt.student_id === $('filter').value))
       .map(attempt => [
         students.find(student => student.id === attempt.student_id)?.display_name,
+        lessonOf(attempt),
         attempt.challenge,
         attempt.started_at,
         attempt.completed_at,
@@ -122,7 +136,7 @@ $('export').onclick = () => {
 
   const link = node('a');
   link.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv' }));
-  link.download = 'alphabet-results.csv';
+  link.download = 'mirona-results.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };

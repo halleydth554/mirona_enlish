@@ -1,11 +1,10 @@
 let enabled = true;
 let selectedVoiceName = "Zira";
+let finishSpeech;
 
 export function setSpeechEnabled(value) {
   enabled = Boolean(value);
-  if (!enabled && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
+  if (!enabled) stopSpeech();
 }
 
 export function isSpeechSupported() {
@@ -28,9 +27,9 @@ export function getEnglishVoices() {
 }
 
 export function speak(text, { lang = "en-US", rate = 0.56, pitch = 1.04 } = {}) {
-  if (!enabled || !text || !isSpeechSupported()) return false;
+  if (!enabled || !text || !isSpeechSupported()) return Promise.resolve();
 
-  window.speechSynthesis.cancel();
+  stopSpeech();
   const utterance = new SpeechSynthesisUtterance(String(text));
   utterance.lang = lang;
   utterance.rate = rate;
@@ -47,8 +46,20 @@ export function speak(text, { lang = "en-US", rate = 0.56, pitch = 1.04 } = {}) 
     || candidates.find(voice => voice.name === selectedVoiceName);
 
   if (preferredVoice) utterance.voice = preferredVoice;
-  window.speechSynthesis.speak(utterance);
-  return true;
+  return new Promise((resolve) => {
+    function finish() {
+      if (finishSpeech === finish) finishSpeech = undefined;
+      resolve();
+    }
+
+    finishSpeech = finish;
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    window.speechSynthesis.speak(utterance);
+  });
 }
 
-export function stopSpeech() { if (isSpeechSupported()) window.speechSynthesis.cancel(); }
+export function stopSpeech() {
+  finishSpeech?.();
+  if (isSpeechSupported()) window.speechSynthesis.cancel();
+}

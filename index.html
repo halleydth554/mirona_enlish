@@ -1,39 +1,48 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#6c63ff">
-  <meta name="description" content="A playful, self-paced English alphabet adventure for young learners.">
-  <title>My Alphabet World · Adventure Game</title>
-  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/css/styles.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mirona English | My Learning World</title>
+    <link rel="stylesheet" href="./assets/numbers/numbers.css">
 </head>
+
 <body>
-  <div class="page-shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="My Alphabet World home">
-        <span class="brand-mark" aria-hidden="true">🌈</span>
-        <span>MY ALPHABET WORLD</span>
-      </a>
-      <div class="topbar-actions">
-        <button class="icon-button" id="sound-toggle" type="button" aria-pressed="true" title="Toggle sound">
-          <span id="sound-icon" aria-hidden="true">🔊</span>
-          <span class="button-label" id="sound-label">Sound on</span>
-        </button>
-      </div>
-    </header>
-
-    <main id="app" class="app-main" tabindex="-1">
-      <div class="loading-card" role="status">Getting the adventure ready… ✨</div>
+    <header><a href="./index.html">🌈 MIRONA ENGLISH</a><a href="./teacher.html">Teacher dashboard</a></header>
+    <main>
+        <section class="hero">
+            <div class="eyebrow">MY ENGLISH WORLD</div>
+            <h1>Hello, little explorer!</h1>
+            <p>Choose your adventure today.</p>
+            <form id="student-profile">
+                <label for="student-name"><strong>Your name</strong></label>
+                <div class="row">
+                    <input id="student-name" name="name" maxlength="40" autocomplete="given-name" required>
+                    <button type="submit">Save name</button>
+                </div>
+                <p id="profile-status" class="status" role="status"></p>
+            </form>
+        </section>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+            <section class="panel">
+                <div class="big">🔤</div>
+                <div class="eyebrow">LESSON 01</div>
+                <h2>Alphabet World</h2>
+                <p>Explore A–Z</p>
+                <button class="primary" form="student-profile" name="lesson" value="alphabet" type="submit">Let's go! →</button>
+            </section>
+            <section class="panel" style="background:#e4f7ec">
+                <div class="big">🚂</div>
+                <div class="eyebrow">LESSON 02</div>
+                <h2>Number World</h2>
+                <p>Explore 1–20</p>
+                <button class="primary" form="student-profile" name="lesson" value="numbers" type="submit">Let's go! →</button>
+            </section>
+        </div>
     </main>
-
-    <footer class="site-footer">
-      <span>Made for little learners</span>
-      <span aria-hidden="true">✦</span>
-      <span>Learn · Play · Shine</span>
-    </footer>
-  </div>
-  <script type="module" src="./assets/js/main.js"></script>
+    <footer>Learn · Play · Shine</footer>
+    <script type="module" src="./assets/js/home.js"></script>
 </body>
+
 </html>
