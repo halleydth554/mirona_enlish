@@ -234,5 +234,35 @@ set teacher_id = t.id
 from (select id from public.teachers order by id limit 1) t
 where s.teacher_id is null;
 
+
+-- LESSON 3: COLORS MIGRATION
+
+BEGIN;
+
+ALTER TABLE public.game_attempts
+DROP CONSTRAINT IF EXISTS game_attempts_challenge_check;
+
+ALTER TABLE public.game_attempts
+ADD CONSTRAINT game_attempts_challenge_check
+CHECK (challenge IN (
+    'matching',
+    'picture',
+    'missing',
+    'numbers_balloon',
+    'numbers_memory',
+    'numbers_collector',
+    'numbers_dice',
+    'numbers_spelling',
+    'colors_pop',
+    'colors_paint',
+    'colors_detect',
+    'colors_sentence'
+));
+
+NOTIFY pgrst, 'reload schema';
+
+COMMIT;
+
+
 -- Bắt buộc sau khi tạo/sửa function; làm mới PostgREST schema cache.
 NOTIFY pgrst, 'reload schema';
