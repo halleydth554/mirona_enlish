@@ -16,6 +16,16 @@ const lessons = {
     ]
   }
 };
+lessons.colors = {
+    title: 'Colors',
+    games: [
+        ['colors_pop', 'Listen & Pop'],
+        ['colors_paint', 'Magic Paintbrush'],
+        ['colors_detect', 'Color Detective'],
+        ['colors_sentence', 'Build a Sentence']
+    ]
+};
+
 const lessonIds = Object.keys(lessons);
 const games = new Map(lessonIds.flatMap(lesson => lessons[lesson].games.map(
   ([id, title]) => [id, { title, lesson }]
@@ -149,7 +159,9 @@ function render() {
   const selected = activeLessons();
   const classStudents = studentsInSelectedClass();
   const visible = matchingStudents(classStudents);
-  const complete = { alphabet: 0, numbers: 0 };
+  const complete = Object.fromEntries(
+    lessonIds.map(id => [id, 0])
+);
   const list = document.createDocumentFragment();
   const visibleIds = new Set(visible.map(student => student.id));
   let hasResults = false;
