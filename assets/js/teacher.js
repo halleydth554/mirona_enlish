@@ -101,7 +101,10 @@ function clearDashboard() {
 }
 
 const lessonAttempts = (attempts, lesson) => attempts.filter(attempt => games.get(attempt.challenge).lesson === lesson);
-const activeLessons = () => $('lesson-filter').value === 'all' ? lessonIds : [$('lesson-filter').value];
+const activeLessons = () => {
+  const value = $('lesson-filter')?.value;
+  return lessonIds.includes(value) ? [value] : lessonIds;
+};
 const answers = attempt => Array.isArray(attempt.results) ? attempt.results : [];
 const completedCount = attempts => new Set(attempts.filter(attempt => attempt.completed_at).map(attempt => attempt.challenge)).size;
 
@@ -167,7 +170,7 @@ function render() {
   let hasResults = false;
 
   classStudents.forEach((student, index) => {
-    const attempts = attemptsByStudent.get(student.id);
+    const attempts = attemptsByStudent.get(student.id) ?? [];
     const byLesson = Object.fromEntries(lessonIds.map(lesson => [lesson, lessonAttempts(attempts, lesson)]));
     for (const lesson of lessonIds) {
       if (completedCount(byLesson[lesson]) === lessons[lesson].games.length) complete[lesson]++;
@@ -206,8 +209,18 @@ function render() {
 
   $('student-count').textContent = classStudents.length;
   for (const lesson of lessonIds) {
-    $(`${lesson}-count`).textContent = complete[lesson];
-    $(`${lesson}-column`).hidden = !selected.includes(lesson);
+    const countElement = $(`${lesson}-count`);
+    const columnElement = $(`${lesson}-column`);
+    if (countElement) {
+      countElement.textContent = complete[lesson] ?? 0;
+    } else {
+      console.warn(`Teacher Dashboard: missing #${lesson}-count`);
+    }
+    if (columnElement) {
+      columnElement.hidden = !selected.includes(lesson);
+    } else {
+      console.warn(`Teacher Dashboard: missing #${lesson}-column`);
+    }
   }
   $('students').replaceChildren(list);
   $('roster-count').textContent = `${visible.length} / ${classStudents.length} học sinh`;
@@ -292,7 +305,7 @@ function showDetail(id) {
   const student = students.find(item => item.id === id);
   if (!student) return;
   const selected = activeLessons();
-  const attempts = attemptsByStudent.get(id).filter(attempt => selected.includes(games.get(attempt.challenge).lesson));
+  const attempts = (attemptsByStudent.get(id) ?? []).filter(attempt => selected.includes(games.get(attempt.challenge).lesson));
   $('detail-title').textContent = student.display_name;
   $('detail-context').textContent = `${student.className || unassigned} · ${selected.map(lesson => lessons[lesson].title).join(' và ')} · ${attempts.length} lượt chơi`;
   $('detail-content').replaceChildren(practiceSection(attempts),
@@ -366,7 +379,7 @@ $('export').onclick = () => {
   const cell = value => `"${String(value ?? '').replace(/^[\s\uFEFF]*[=+\-@\t\r\n]/u, "'$&").replaceAll('"', '""')}"`;
   const rows = [['student', 'class', 'lesson', 'challenge', 'started', 'completed', 'accuracy', 'score']];
   for (const student of matchingStudents(studentsInSelectedClass())) {
-    for (const attempt of attemptsByStudent.get(student.id)) {
+    for (const attempt of (attemptsByStudent.get(student.id) ?? [])) {
       const game = games.get(attempt.challenge);
       if (!selected.includes(game.lesson)) continue;
       rows.push([student.display_name, student.className, lessons[game.lesson].title, game.title,
