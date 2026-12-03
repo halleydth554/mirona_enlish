@@ -33,3 +33,11 @@ yarn-error.log*
 pnpm-debug.log*
 *.tmp
 *.temp
+
+AGENTS.md
+/docs/
+/v2/
+/teaching-materials/
+/design-preview/
+/.mirona-v2-local/
+/security-findings/

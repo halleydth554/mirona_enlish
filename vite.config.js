@@ -23,7 +23,8 @@ export default defineConfig({
                 numbers: fileURLToPath(new URL('./numbers.html', import.meta.url)),
                 teacher: fileURLToPath(
                     new URL('./teacher.html', import.meta.url)
-                )
+                ),
+                colors: fileURLToPath(new URL('./colors.html', import.meta.url))
             }
         }
     }
