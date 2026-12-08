@@ -41,3 +41,6 @@ AGENTS.md
 /design-preview/
 /.mirona-v2-local/
 /security-findings/
+
+# Lesson 4 installer backups
+.lesson4-backup/

@@ -59,7 +59,7 @@ h3 { font-size: 1rem; }
 .button-quiet { background: transparent; color: var(--muted); }
 .button-secondary:hover:not(:disabled), .button-quiet:hover:not(:disabled) { background: #f4effb; }
 
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 26px; }
 .stat-card, .roster, .login-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -204,3 +204,6 @@ dialog::backdrop { background: #24173f66; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* Lesson 4 */
+.progress-track.colors2 { color: #e0508e; background: #fbe3ee; }

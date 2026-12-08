@@ -1,0 +1,73 @@
+/* Lesson 4 - Color World 2 (visual theme only; layout hooks match Lesson 3) */
+body.l4{background:radial-gradient(1200px 500px at 10% -10%,#ffe3f0 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#ffeedd 0,transparent 55%),#fbf6ff}
+body.l4 header a{color:#c2417e}
+#color-app{max-width:980px;margin:auto;padding:20px;color:#3a2d4d}
+#color-app *{box-sizing:border-box}
+#color-app .cw-panel{background:#fff;border:2px solid #f0e2f5;border-radius:30px;padding:clamp(18px,4vw,34px);margin:14px 0;text-align:center;box-shadow:0 6px 0 #f0e2f5,0 18px 40px #c2417e14}
+#color-app h1{font-size:clamp(32px,6vw,54px);margin:8px 0;letter-spacing:-.5px}
+#color-app h2{font-size:clamp(22px,4vw,34px);margin:10px 0}
+#color-app p{line-height:1.45}
+#color-app .cw-hero{background:linear-gradient(135deg,#ffe0ee 0%,#ffeed9 55%,#f1e6ff 100%);border-color:#fbd0e3;box-shadow:0 6px 0 #fbd0e3,0 18px 40px #c2417e14}
+#color-app .cw-eyebrow{font-size:13px;font-weight:900;letter-spacing:2.5px;color:#b0407a}
+#color-app .cw-palette{display:flex;justify-content:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+#color-app .cw-dot{display:inline-block;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #483b5844,0 2px 4px #0002;flex:none}
+#color-app .cw-badge{display:inline-block;background:#fff;border-radius:999px;padding:8px 18px;box-shadow:0 2px 0 #f0e2f5}
+#color-app .cw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:14px}
+#color-app .cw-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:14px 0}
+#color-app button{cursor:pointer;min-height:48px;border:2px solid #e8d6f0;background:#fff;color:#3a2d4d;border-radius:16px;padding:10px 18px;font-size:18px;font-weight:700;touch-action:manipulation;font-family:inherit;box-shadow:0 3px 0 #e8d6f0;transition:transform .12s,box-shadow .12s}
+#color-app button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #e8d6f0}
+#color-app button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #e8d6f0}
+#color-app button:focus-visible{outline:3px solid #222;outline-offset:3px}
+#color-app button:disabled{opacity:.5;cursor:default;box-shadow:none}
+#color-app .cw-primary{background:linear-gradient(180deg,#e0508e,#c2417e);color:#fff;border-color:#b0376f;box-shadow:0 4px 0 #8f2a59}
+#color-app .cw-primary:hover:not(:disabled){box-shadow:0 6px 0 #8f2a59}
+#color-app .cw-primary:active:not(:disabled){box-shadow:0 1px 0 #8f2a59}
+#color-app .cw-menu{background:#fffafc}
+#color-app .cw-game{display:flex;align-items:center;text-align:left;gap:16px;width:100%;margin:12px 0;background:#fff4f9;border-color:#f6d4e5;box-shadow:0 4px 0 #f6d4e5;padding:12px 18px}
+#color-app .cw-game:hover:not(:disabled){box-shadow:0 6px 0 #f6d4e5}
+#color-app .cw-game svg{width:72px;flex:none;margin:0}
+#color-app .cw-game small{display:block;font-weight:500;color:#6d5a80}
+#color-app .cw-game b{font-size:22px}
+#color-app .cw-object{padding:6px;background:#fff;min-width:0;border-radius:20px}
+#color-app svg{display:block;width:100%;height:auto;max-width:180px;margin:auto}
+#color-app .cw-large svg{max-width:230px;filter:drop-shadow(0 8px 8px #3a2d4d1f)}
+#color-app .cw-stage{background:repeating-linear-gradient(45deg,#f8f1fb 0 14px,#fdf8ff 14px 28px);border:2px dashed #e5d3ee;border-radius:26px;padding:14px;margin:10px auto;max-width:340px}
+#color-app .cw-name{text-transform:capitalize}
+#color-app .cw-chips button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;text-transform:capitalize;font-size:17px}
+#color-app .cw-chips .cw-dot{width:20px;height:20px}
+#color-app .cw-swatch{width:56px;height:56px;padding:0;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #62536f,0 4px 6px #0003}
+#color-app .cw-swatch:hover:not(:disabled){box-shadow:0 0 0 3px #62536f,0 6px 8px #0003}
+#color-app .cw-selected{outline:4px solid #c2417e;outline-offset:3px}
+#color-app .cw-progress{height:14px;background:#f1e3f2;border-radius:20px;overflow:hidden;margin:6px 0 12px}
+#color-app .cw-progress i{display:block;height:100%;background:linear-gradient(90deg,#f58ab8,#f5851f);border-radius:20px;transition:width .4s}
+#color-app .cw-count{font-weight:800;color:#8a5a80;margin:0}
+#color-app .cw-feedback{min-height:28px;font-size:21px;font-weight:800}
+#color-app .cw-ok{color:#1f7a45}
+#color-app .cw-try{color:#92551d}
+#color-app .cw-slots{min-height:72px;border:3px dashed #d9bad0;border-radius:18px;padding:12px;font-size:28px;font-weight:700;background:#fffafc;display:flex;align-items:center;justify-content:center}
+#color-app .cw-scene{background:#fff1f7;padding:14px;border-radius:22px}
+#color-app .cw-steps{max-width:420px;margin:10px auto;text-align:left}
+#color-app .cw-steps p{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:19px}
+#color-app .cw-steps b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#c2417e;color:#fff;flex:none}
+#color-app .cw-sync{font-size:14px;color:#6d5a80}
+#color-app .cw-pop{animation:cwpop .35s ease-out}
+@keyframes cwpop{50%{transform:scale(1.2);opacity:.5}}
+@media(max-width:480px){#color-app{padding:10px}#color-app .cw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#color-app .cw-swatch{width:40px;height:40px;border-width:3px}#color-app .cw-row{gap:8px}#color-app .cw-game b{font-size:19px}#color-app .cw-game svg{width:56px;margin:0}}
+@media(prefers-reduced-motion:reduce){#color-app *{animation:none!important;transition:none!important}}
+
+/* Lesson 4 game layouts */
+#color-app .cw-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:14px 0}
+#color-app .cw-card{background:#fff8fb;border:2px solid #f6d4e5;border-radius:22px;padding:10px}
+#color-app .cw-sent{font-weight:800;font-size:18px;margin:4px 0 8px}
+#color-app .cw-bigsent{font-size:clamp(24px,5vw,34px);margin:10px 0}
+#color-app .cw-hint{color:#6d5a80;margin:6px 0}
+#color-app .cw-match{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;margin:10px 0}
+#color-app .cw-col{display:grid;gap:12px;align-content:center}
+#color-app .cw-sentbtn{font-size:clamp(16px,3.4vw,22px);padding:14px 10px}
+#color-app .cw-matched{background:#e3f6e9;border-color:#9bd6af;box-shadow:0 3px 0 #9bd6af;opacity:.75}
+#color-app .cw-sentbtn.cw-selected{background:#fff0f7;border-color:#c2417e}
+#color-app .cw-yn button{min-width:130px;font-size:24px;padding:14px 22px}
+#color-app .cw-yes{background:#e3f6e9;border-color:#9bd6af;box-shadow:0 3px 0 #9bd6af}
+#color-app .cw-no{background:#ffe8e8;border-color:#f0aeae;box-shadow:0 3px 0 #f0aeae}
+#color-app .cw-letters button{min-width:52px;font-size:26px;text-transform:lowercase}
+#color-app .cw-slots{letter-spacing:6px;text-transform:lowercase}

@@ -266,3 +266,36 @@ COMMIT;
 
 -- Bắt buộc sau khi tạo/sửa function; làm mới PostgREST schema cache.
 NOTIFY pgrst, 'reload schema';
+
+
+-- LESSON 4: COLORS 2 MIGRATION (xem thêm supabase/lesson4_migration.sql)
+
+BEGIN;
+
+ALTER TABLE public.game_attempts
+DROP CONSTRAINT IF EXISTS game_attempts_challenge_check;
+
+ALTER TABLE public.game_attempts
+ADD CONSTRAINT game_attempts_challenge_check
+CHECK (challenge IN (
+    'matching',
+    'picture',
+    'missing',
+    'numbers_balloon',
+    'numbers_memory',
+    'numbers_collector',
+    'numbers_dice',
+    'numbers_spelling',
+    'colors_pop',
+    'colors_paint',
+    'colors_detect',
+    'colors_sentence',
+    'colors2_read',
+    'colors2_match',
+    'colors2_yesno',
+    'colors2_spell'
+));
+
+NOTIFY pgrst, 'reload schema';
+
+COMMIT;

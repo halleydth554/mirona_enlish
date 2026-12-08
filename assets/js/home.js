@@ -4,7 +4,7 @@ import { formatStudentProfile, getStudentProfile, saveStudentProfile } from "./s
 const form = document.querySelector("#student-profile");
 const input = document.querySelector("#student-name");
 const status = document.querySelector("#profile-status");
-const lessonPages = { alphabet: "./alphabet.html", numbers: "./numbers.html", colors: "./colors.html" };
+const lessonPages = { alphabet: "./alphabet.html", numbers: "./numbers.html", colors: "./colors.html", colors2: "./colors2.html" };
 const buttons = Array.from(form.elements).filter((element) => element.type === "submit");
 
 function showSavedName() {
