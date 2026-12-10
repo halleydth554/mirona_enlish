@@ -36,6 +36,19 @@ lessons.colors2 = {
     ]
 };
 
+lessons.colors5 = {
+    title: 'Colors 5',
+    games: [
+        ['colors5_circle', 'Look & Circle'],
+        ['colors5_yesno', 'True or False?'],
+        ['colors5_write', 'Look & Write'],
+        ['colors5_build', 'Sentence Builder'],
+        ['colors5_answer', 'Answer Me!'],
+        ['colors5_story', 'Story Time'],
+        ['colors5_animal', 'Animal Friends']
+    ]
+};
+
 const lessonIds = Object.keys(lessons);
 const games = new Map(lessonIds.flatMap(lesson => lessons[lesson].games.map(
   ([id, title]) => [id, { title, lesson }]
