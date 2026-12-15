@@ -1,0 +1,22 @@
+.lesson-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+    gap: 18px;
+}
+.lesson-cards .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px 16px 26px;
+    margin: 0;
+}
+.lesson-cards .shape-city { background: linear-gradient(150deg, #f4ecff, #e8deff); }
+.lesson-cards :is(svg, .big) {
+    height: 86px;
+    max-width: 100%;
+    margin-bottom: 12px;
+    font-size: 64px;
+    line-height: 86px;
+}
+.lesson-cards h2 { font-size: clamp(24px, 3vw, 29px); line-height: 1.2; }
+.lesson-cards p { margin: 0 0 20px; color: #554e70; text-wrap: balance; }
+.lesson-cards button { margin-top: auto; }

@@ -56,6 +56,7 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/teacher.html
+          test -f dist/shapes.html
 
           if grep -q 'assets/js/main.js' dist/index.html; then
             echo "ERROR: Vite build is invalid"

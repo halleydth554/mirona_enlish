@@ -26,7 +26,8 @@ export default defineConfig({
                 ),
                 colors: fileURLToPath(new URL('./colors.html', import.meta.url)),
                 colors2: fileURLToPath(new URL('./colors2.html', import.meta.url)),
-                colors5: fileURLToPath(new URL('./colors5.html', import.meta.url))
+                colors5: fileURLToPath(new URL('./colors5.html', import.meta.url)),
+                shapes: fileURLToPath(new URL('./shapes.html', import.meta.url))
             }
         }
     }
