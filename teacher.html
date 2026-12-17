@@ -65,66 +65,7 @@
                 </div>
             </div>
 
-            <!-- THỐNG KÊ TỔNG QUAN -->
-            <section class="stats" aria-label="Tổng quan lớp">
-
-                <!-- Tổng số học sinh -->
-                <article class="stat-card">
-                    <div class="stat-icon purple" aria-hidden="true">👥</div>
-                    <div>
-                        <strong id="student-count">0</strong>
-                        <span>Học sinh</span>
-                    </div>
-                </article>
-
-                <!-- Lesson 1: Alphabet -->
-                <article class="stat-card">
-                    <div class="stat-icon lilac" aria-hidden="true">Aa</div>
-                    <div>
-                        <strong id="alphabet-count">0</strong>
-                        <span>Đã hoàn thành Alphabet</span>
-                    </div>
-                </article>
-
-                <!-- Lesson 2: Numbers -->
-                <article class="stat-card">
-                    <div class="stat-icon mint" aria-hidden="true">123</div>
-                    <div>
-                        <strong id="numbers-count">0</strong>
-                        <span>Đã hoàn thành Numbers</span>
-                    </div>
-                </article>
-
-                <!-- Lesson 3: Colors -->
-                <article class="stat-card">
-                    <div class="stat-icon lilac" aria-hidden="true">🎨</div>
-                    <div>
-                        <strong id="colors-count">0</strong>
-                        <span>Đã hoàn thành Colors</span>
-                    </div>
-                </article>
-
-                <!-- Lesson 4: Colors 2 -->
-                <article class="stat-card">
-                    <div class="stat-icon mint" aria-hidden="true">🖍️</div>
-                    <div>
-                        <strong id="colors2-count">0</strong>
-                        <span>Đã hoàn thành Colors 2</span>
-                    </div>
-                </article>
-
-                <!-- Lesson 5: Colors 5 -->
-                <article class="stat-card">
-                    <div class="stat-icon purple" aria-hidden="true">🌈</div>
-                    <div>
-                        <strong id="colors5-count">0</strong>
-                        <span>Đã hoàn thành Colors 5</span>
-                    </div>
-                </article>
-
-
-                <article class="stat-card"><div class="stat-icon mint" aria-hidden="true">🔷</div><div><strong id="shapes-count">0</strong><span>Đã hoàn thành Shapes</span></div></article>
-            </section>
+            <section id="lesson-stats" class="stats" aria-label="Tổng quan lớp"></section>
 
             <!-- DANH SÁCH HỌC SINH -->
             <section class="roster" aria-labelledby="roster-title">
@@ -161,12 +102,6 @@
                             <span class="sr-only">Lọc theo bài học</span>
                             <select id="lesson-filter">
                                 <option value="all">Tất cả bài học</option>
-                                <option value="alphabet">Alphabet</option>
-                                <option value="numbers">Numbers</option>
-                                <option value="colors">Colors</option>
-                                <option value="colors2">Colors 2</option>
-                                <option value="colors5">Colors 5</option>
-                                <option value="shapes">Shapes</option>
                             </select>
                         </label>
 
@@ -174,23 +109,13 @@
                 </div>
 
                 <!-- Bảng kết quả học sinh -->
-                <table id="student-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Học sinh</th>
-                            <th id="alphabet-column" scope="col">Alphabet</th>
-                            <th id="numbers-column" scope="col">Numbers</th>
-                            <th id="colors-column" scope="col">Colors</th>
-                            <th id="colors2-column" scope="col">Colors 2</th>
-                            <th id="colors5-column" scope="col">Colors 5</th>
-                            <th id="shapes-column" scope="col">Shapes</th>
-                            <th scope="col">Kết quả gần nhất</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="students"></tbody>
-                </table>
-
+                <p id="table-hint" class="table-hint">Vuốt ngang để xem thêm bài học. Cột học sinh được giữ cố định.</p>
+                <div id="table-scroll" class="table-scroll" tabindex="0" role="region" aria-label="Bảng tiến độ học sinh">
+                    <table id="student-table">
+                        <thead><tr id="lesson-columns"></tr></thead>
+                        <tbody id="students"></tbody>
+                    </table>
+                </div>
                 <p id="empty" class="empty" hidden></p>
             </section>
         </div>

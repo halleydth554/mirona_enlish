@@ -1,6 +1,7 @@
 import { db, check } from './services/backend.js';
 import { studentClassName } from './services/student-profile.js';
 import { GAME_CATALOG } from './data/lesson.js';
+import { games as shapes7Games } from '../shapes7/config.js';
 
 const $ = id => document.getElementById(id);
 const lessons = {
@@ -49,7 +50,7 @@ lessons.colors5 = {
     ]
 };
 
-lessons.shapes = { title: 'Shapes', games: [
+lessons.shapes = { title: 'Shapes 1', games: [
   ['shapes_rescue', 'Shape Rescue'],
   ['shapes_spell', 'Shape Spelling Lab'],
   ['shapes_count', 'Shape Collector'],
@@ -60,6 +61,7 @@ lessons.shapes = { title: 'Shapes', games: [
   ['shapes_robot', 'Build Your Shape Robot']
 ] };
 
+lessons.shapes7 = { title: 'Shapes 2', games: shapes7Games.map(g => ['shapes7_' + g.id, g.title]) };
 const lessonIds = Object.keys(lessons);
 const games = new Map(lessonIds.flatMap(lesson => lessons[lesson].games.map(
   ([id, title]) => [id, { title, lesson }]
@@ -77,6 +79,32 @@ function node(tag, text, className) {
   if (className) element.className = className;
   return element;
 }
+
+// Generate summary, filter options and table headers from the same catalog.
+function initLessonLayout() {
+  const icons = ['Aa','123','🎨','🖍️','🌈','🔷','⭐'];
+  const stats = $('lesson-stats');
+  const addStat = (id, title, icon, color, subtitle) => {
+    const card = node('article', null, 'stat-card');
+    const mark = node('div', icon, 'stat-icon ' + color);
+    mark.setAttribute('aria-hidden','true');
+    const content = node('div', null, 'stat-content');
+    const count = node('strong', '0'); count.id = id + '-count';
+    content.append(node('span', title, 'stat-title'), count, node('span', subtitle, 'stat-subtitle'));
+    card.append(mark, content); stats.append(card);
+  };
+  addStat('student','Học sinh','👥','purple','Tổng số trong lớp');
+  const headers = $('lesson-columns');
+  const studentHeader = node('th','Học sinh','name-column'); studentHeader.scope='col'; headers.append(studentHeader);
+  lessonIds.forEach((id,i) => {
+    const title = lessons[id].title;
+    addStat(id,`L${i+1} · ${title}`,icons[i] || '✦',i%2?'mint':'lilac','Đã hoàn thành');
+    $('lesson-filter').append(new Option(`L${i+1} · ${title}`,id));
+    const th = node('th',`L${i+1} · ${title}`,'lesson-column'); th.id=id+'-column'; th.scope='col'; headers.append(th);
+  });
+  const recent = node('th','Kết quả gần nhất','recent-column'); recent.scope='col'; headers.append(recent);
+}
+initLessonLayout();
 
 async function allRows(query) {
   const size = 500;
@@ -257,8 +285,12 @@ function render() {
     }
   }
   $('students').replaceChildren(list);
+  if (selected.length === 1) $('table-scroll').scrollLeft = 0;
   $('roster-count').textContent = `${visible.length} / ${classStudents.length} học sinh`;
   $('student-table').hidden = !visible.length;
+  $('table-scroll').hidden = !visible.length;
+  $('table-hint').hidden = !visible.length || selected.length < 2;
+  $('student-table').style.setProperty('--table-min', `${260 + selected.length * 150 + 155}px`);
   $('empty').hidden = Boolean(visible.length);
   $('empty').textContent = classStudents.length ? 'Không tìm thấy học sinh theo tên đã nhập.' : 'Chưa có học sinh trong danh sách.';
   $('export').disabled = !hasResults;

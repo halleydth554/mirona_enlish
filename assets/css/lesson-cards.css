@@ -20,3 +20,20 @@
 .lesson-cards h2 { font-size: clamp(24px, 3vw, 29px); line-height: 1.2; }
 .lesson-cards p { margin: 0 0 20px; color: #554e70; text-wrap: balance; }
 .lesson-cards button { margin-top: auto; }
+
+/* Flexible course library: adding a lesson never compresses existing cards. */
+.learning-home main { max-width: 1260px; }
+.learning-home header, .learning-home footer { max-width: 1260px; }
+.learning-home .hero { padding: clamp(22px,3vw,36px); }
+.lesson-heading { margin: 24px 0 16px; font-size: clamp(22px,3vw,30px); text-align:left; }
+.lesson-cards { grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 18px; }
+.lesson-cards .panel { min-height: 290px; border: 1px solid #e5e1f2; border-radius:22px; padding: 20px 18px 24px; transition: transform .18s, box-shadow .18s; }
+.lesson-cards .panel:hover { transform:translateY(-3px);box-shadow:0 12px 28px #51439e22; }
+.lesson-cards .panel h2 { font-size:clamp(23px,2vw,28px); }
+.lesson-cards .primary { width: 100%; max-width: 230px; }
+.lesson-cards .shape-galaxy { background:linear-gradient(145deg,#e7e2ff,#ffe5f1); }
+.lesson-cards .shape-preview { font-size:38px;line-height:1.08;display:grid;place-content:center; }
+.lesson-cards .shape-preview span { font-size:30px; }
+@media(max-width:560px){.lesson-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesson-cards .panel{min-height:245px;padding:14px 8px}.lesson-cards .panel h2{font-size:20px}.lesson-cards p{font-size:13px}.lesson-cards :is(svg,.big){height:70px;line-height:70px}.lesson-cards .shape-preview{font-size:30px;line-height:1.05}.lesson-cards .eyebrow{font-size:11px}.lesson-cards .primary{padding:10px 5px;font-size:14px}}
+@media(max-width:350px){.lesson-cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lesson-cards .panel{transition:none}}
