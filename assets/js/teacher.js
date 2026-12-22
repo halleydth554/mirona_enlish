@@ -2,6 +2,7 @@ import { db, check } from './services/backend.js';
 import { studentClassName } from './services/student-profile.js';
 import { GAME_CATALOG } from './data/lesson.js';
 import { games as shapes7Games } from '../shapes7/config.js';
+import { games as shapes8Games } from '../shapes8/config.js';
 
 const $ = id => document.getElementById(id);
 const lessons = {
@@ -62,6 +63,7 @@ lessons.shapes = { title: 'Shapes 1', games: [
 ] };
 
 lessons.shapes7 = { title: 'Shapes 2', games: shapes7Games.map(g => ['shapes7_' + g.id, g.title]) };
+lessons.shapes8 = { title: 'Shapes Review', games: shapes8Games.map(g => ['shapes8_' + g.id, g.title]) };
 const lessonIds = Object.keys(lessons);
 const games = new Map(lessonIds.flatMap(lesson => lessons[lesson].games.map(
   ([id, title]) => [id, { title, lesson }]
@@ -82,7 +84,7 @@ function node(tag, text, className) {
 
 // Generate summary, filter options and table headers from the same catalog.
 function initLessonLayout() {
-  const icons = ['Aa','123','🎨','🖍️','🌈','🔷','⭐'];
+  const icons = ['Aa','123','🎨','🖍️','🌈','🔷','⭐','🔶'];
   const stats = $('lesson-stats');
   const addStat = (id, title, icon, color, subtitle) => {
     const card = node('article', null, 'stat-card');
