@@ -34,6 +34,8 @@
 .lesson-cards .shape-galaxy { background:linear-gradient(145deg,#e7e2ff,#ffe5f1); }
 .lesson-cards .shape-preview { font-size:38px;line-height:1.08;display:grid;place-content:center; }
 .lesson-cards .shape-preview span { font-size:30px; }
+.lesson-cards .shape-world { background:linear-gradient(145deg,#edf5ff,#f3eaff); }
+.lesson-cards .shape-world-preview { height:86px; width:170px; margin-bottom:12px; }
 @media(max-width:560px){.lesson-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesson-cards .panel{min-height:245px;padding:14px 8px}.lesson-cards .panel h2{font-size:20px}.lesson-cards p{font-size:13px}.lesson-cards :is(svg,.big){height:70px;line-height:70px}.lesson-cards .shape-preview{font-size:30px;line-height:1.05}.lesson-cards .eyebrow{font-size:11px}.lesson-cards .primary{padding:10px 5px;font-size:14px}}
 @media(max-width:350px){.lesson-cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.lesson-cards .panel{transition:none}}
