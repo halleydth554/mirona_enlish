@@ -1,3 +1,4 @@
+import { units } from './assets/units.js';
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 
@@ -29,7 +30,8 @@ export default defineConfig({
                 colors5: fileURLToPath(new URL('./colors5.html', import.meta.url)),
                 shapes: fileURLToPath(new URL('./shapes.html', import.meta.url)),
                 shapes7: fileURLToPath(new URL('./shapes7.html', import.meta.url)),
-                lesson8: fileURLToPath(new URL('./lesson8.html', import.meta.url))
+                lesson8: fileURLToPath(new URL('./lesson8.html', import.meta.url)),
+                ...Object.fromEntries(units.map(u => [u.id, fileURLToPath(new URL(`./${u.page}`, import.meta.url))]))
             }
         }
     }

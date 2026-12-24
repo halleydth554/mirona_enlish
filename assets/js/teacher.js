@@ -4,6 +4,8 @@ import { GAME_CATALOG } from './data/lesson.js';
 import { games as shapes7Games } from '../shapes7/config.js';
 import { games as shapes8Games } from '../shapes8/config.js';
 
+import { units } from '../units.js';
+
 const $ = id => document.getElementById(id);
 const lessons = {
   alphabet: { title: 'Alphabet', games: GAME_CATALOG.map(({ id, title }) => [id, title]) },
@@ -64,6 +66,7 @@ lessons.shapes = { title: 'Shapes 1', games: [
 
 lessons.shapes7 = { title: 'Shapes 2', games: shapes7Games.map(g => ['shapes7_' + g.id, g.title]) };
 lessons.shapes8 = { title: 'Shapes Review', games: shapes8Games.map(g => ['shapes8_' + g.id, g.title]) };
+for (const u of units) lessons[u.id] = { title: u.title, games: u.games };
 const lessonIds = Object.keys(lessons);
 const games = new Map(lessonIds.flatMap(lesson => lessons[lesson].games.map(
   ([id, title]) => [id, { title, lesson }]
@@ -84,7 +87,7 @@ function node(tag, text, className) {
 
 // Generate summary, filter options and table headers from the same catalog.
 function initLessonLayout() {
-  const icons = ['Aa','123','🎨','🖍️','🌈','🔷','⭐','🔶'];
+  const icons = ['Aa','123','🎨','🖍️','🌈','🔷','⭐','🔶','🎒'];
   const stats = $('lesson-stats');
   const addStat = (id, title, icon, color, subtitle) => {
     const card = node('article', null, 'stat-card');
@@ -222,7 +225,35 @@ function progressCell(lesson, attempts) {
   return cell;
 }
 
+function renderVideos() {
+  let box = $('videos');
+  if (!box) {
+    box = node('section', null, 'roster'); box.id = 'videos';
+    $('dashboard').insertBefore(box, $('lesson-stats').nextSibling);
+  }
+  const selected = activeLessons();
+  const rows = matchingStudents(studentsInSelectedClass()).flatMap(student => (attemptsByStudent.get(student.id) ?? [])
+    .filter(attempt => selected.includes(games.get(attempt.challenge).lesson))
+    .map(attempt => ({ student, attempt, url: String(answers(attempt)[0]?.link ?? '') }))
+    .filter(row => row.url.startsWith('https://drive.google.com/')))
+    .sort((a, b) => String(b.attempt.completed_at).localeCompare(String(a.attempt.completed_at)));
+  const list = node('div', null, 'detail-content');
+  list.style.maxHeight = '360px'; list.style.overflow = 'auto';
+  for (const { student, attempt, url } of rows) {
+    const row = node('div', null, 'game-row');
+    const link = node('a', '▶ Xem video', 'button button-secondary');
+    link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    row.append(node('strong', `${student.display_name} · ${student.className || unassigned}`),
+      node('span', `${lessons[games.get(attempt.challenge).lesson].title} · ${dateFormat.format(new Date(attempt.completed_at))}`, 'muted'), link);
+    list.append(row);
+  }
+  if (!rows.length) list.append(node('p', 'Chưa có video nào.', 'muted'));
+  const title = node('h2', `🎥 Video học sinh (${rows.length})`); title.style.padding = '16px 16px 0';
+  box.replaceChildren(title, list);
+}
+
 function render() {
+  renderVideos();
   const selected = activeLessons();
   const classStudents = studentsInSelectedClass();
   const visible = matchingStudents(classStudents);

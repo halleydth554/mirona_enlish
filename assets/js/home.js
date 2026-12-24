@@ -1,3 +1,4 @@
+import { units } from "../units.js";
 import { loadSavedState } from "./core/storage.js";
 import { formatStudentProfile, getStudentProfile, saveStudentProfile } from "./services/student-profile.js";
 
@@ -5,6 +6,13 @@ const form = document.querySelector("#student-profile");
 const input = document.querySelector("#student-name");
 const status = document.querySelector("#profile-status");
 const lessonPages = { alphabet: "./alphabet.html", numbers: "./numbers.html", colors: "./colors.html", colors2: "./colors2.html", colors5: "./colors5.html", shapes: "./shapes.html", shapes7: "./shapes7.html", shapes8: "./lesson8.html" };
+for (const unit of units) {
+  lessonPages[unit.id] = `./${unit.page}`;
+  document.querySelector(".lesson-cards").insertAdjacentHTML("beforeend", `<section class="panel" style="background:#fff1d6">
+    <div class="big">${unit.icon}</div><div class="eyebrow">LESSON ${String(unit.number).padStart(2, "0")}</div>
+    <h2>${unit.title}</h2><p>${unit.blurb}</p>
+    <button class="primary" form="student-profile" name="lesson" value="${unit.id}" type="submit">Let's go! →</button></section>`);
+}
 const buttons = Array.from(form.elements).filter((element) => element.type === "submit");
 
 function showSavedName() {
