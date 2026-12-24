@@ -156,3 +156,7 @@
 .shapes8 .game-card .tag{background:#fff;letter-spacing:0}
 .shapes8 .options button{font-size:1.2rem}
 @media(max-width:640px){.shapes8 .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shapes8 .game-card strong{font-size:1rem}}
+
+.shapes8 .oval-rule{display:inline-block;background:#fff3c4;border:3px dashed #e08a00;border-radius:18px;padding:10px 22px;margin:8px auto 14px;color:#1f2a5c}
+.shapes8 .oval-rule b:first-child{font-size:2rem;color:#c62f48}
+.shapes8 .is-oval{background:#fff3c4;color:#c62f48;border-radius:12px;padding:0 10px}

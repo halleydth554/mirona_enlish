@@ -40,7 +40,8 @@ export function makeQuestions(id, count) {
       .map(shape => ({ shape, expected: shape }));
   }
   if (id === 'article') {
-    return shuffle([...names, ...names]).slice(0, count).map(shape => ({ shape, expected: shapeInfo[shape].article }));
+    const others = names.filter(name => name !== 'oval');
+    return shuffle(['oval', 'oval', ...shuffle([...others, ...others]).slice(0, count - 2)]).slice(0, count).map(shape => ({ shape, expected: shapeInfo[shape].article }));
   }
   if (id === 'read') {
     return shuffle([...names, ...names]).slice(0, count).map(shape => {

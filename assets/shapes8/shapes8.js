@@ -67,6 +67,9 @@ function button(label, action, value = '', className = '') {
   return `<button type="button" data-action="${action}" data-value="${escapeHtml(value)}" class="${className}">${label}</button>`;
 }
 
+const ovalRule = '<p class="oval-rule"><b>AN OVAL</b><br>Các hình còn lại dùng <b>A</b>: a circle, a square, a star…</p>';
+const sentenceFor = q => q.count ? `There are ${q.expected} ${q.shape}s.` : `It is ${shapeInfo[q.shape].article} ${q.shape}.`;
+
 function renderHome() {
   const completed = games.filter(game => state.best[game.id]).length;
   const banner = `<div class="shape-banner" aria-label="Review of eight shapes">
@@ -80,6 +83,7 @@ function renderHome() {
     <h1>Welcome to Shape World!</h1>
     ${banner}
     <p>Review eight shapes and practise reading, writing and grammar.</p>
+    ${ovalRule}
     <div class="stars">${'★'.repeat(Object.values(state.best).reduce((sum, item) => sum + item.stars, 0))}</div>
     <p><strong>${completed}/${games.length} activities completed</strong></p>
     ${button('Explore all 8 shapes', 'explore', '', 'primary')}
@@ -100,7 +104,7 @@ function renderTutorial() {
   const game = gameById(activeGame);
   return `<section class="panel">
     <span class="tag">HOW TO PLAY</span><h1>${game.title}</h1>
-    <p>${game.steps}</p><p>${game.count} questions · Up to 3 stars</p>
+    <p>${game.steps}</p>${game.id === 'article' ? ovalRule : ''}<p>${game.count} questions · Up to 3 stars</p>
     ${bannerForGame(game.id)}
     <div class="row">${button('Try 1 question', 'sample', '', '')} ${button('Start exercise', 'start', '', 'primary')} ${button('Back', 'home')}</div>
   </section>`;
@@ -115,7 +119,7 @@ function renderExplore() {
   const colorsByShape = ['#9bbcf3', '#ffd56a', '#69d4c8', '#f69eb5'];
   const card = (name, index) => `<div class="panel explore-card">
     ${shapeSvg(name, colorsByShape[index % colorsByShape.length])}
-    <h2>${name}</h2>
+    <h2 class="${name === 'oval' ? 'is-oval' : ''}">${shapeInfo[name].article} ${name}</h2>
     <p>${shapeInfo[name].ipa}<br>${shapeInfo[name].vi}</p>
     <div class="explore-actions">
       ${button('🔊 Word', 'say', name)}
@@ -125,6 +129,8 @@ function renderExplore() {
   return `<section class="panel">
     <span class="tag">EXPLORE · REVIEW 8 SHAPES</span>
     <h1>Meet the shapes!</h1>
+    ${ovalRule}
+    ${button('🔊 An oval', 'say', 'An oval. It is an oval.', 'primary')}
     <div class="explore-question">
       <p>What shape is it? → It is a/an ...</p>
       ${button('🔊 Listen', 'say', 'What shape is it?')}
@@ -160,10 +166,10 @@ function renderQuestion() {
       <input class="answer-input" id="answer-input" autocomplete="off" placeholder="Write the shape name" value="${escapeHtml(session.answer)}" ${locked ? 'disabled' : ''}>
       ${button('Check answer', 'check', '', 'primary')}`;
   } else if (session.kind === 'article') {
-    content = `${shapeSvg(question.shape, '#f5b5ce')}<h2>It is ___ ${question.shape}.</h2>
+    content = `${shapeSvg(question.shape, '#f5b5ce')}${ovalRule}<h2>It is ___ ${question.shape}.</h2>
       <div class="options">${choice('a', 'a')}${choice('an', 'an')}</div>`;
   } else if (session.kind === 'read') {
-    content = `<h2>${question.sentence}</h2><p>Choose the matching shape.</p>
+    content = `<h2>${question.sentence}</h2>${button('🔊 Listen', 'say', question.sentence)}<p>Choose the matching shape.</p>
       <div class="options">${question.options.map(name => `<button type="button" class="shape-option" data-action="answer" data-value="${name}">${shapeSvg(name, '#9edfc9')}<strong>${name}</strong></button>`).join('')}</div>`;
   } else if (session.kind === 'numbers') {
     content = `<h2>How many ${question.shape}s do you see?</h2>
@@ -179,6 +185,7 @@ function renderQuestion() {
     <div class="progress"><span style="width:${100 * (session.index + (locked ? 1 : 0)) / session.questions.length}%"></span></div>
     ${content}
     <p class="feedback ${locked ? (session.results.at(-1)?.correct ? 'good' : 'try') : ''}" role="status">${escapeHtml(feedback)}</p>
+    ${locked ? button('🔊 Nghe câu đúng', 'say', sentenceFor(question)) : ''}
     ${locked ? button(session.index === session.questions.length - 1 ? (session.sample ? 'Back to How to Play' : 'Finish') : 'Next', 'next', '', 'primary') : ''}
   </section>`;
 }
@@ -223,6 +230,8 @@ function submit(value) {
   if (correct) session.score += 1;
   session.locked = true;
   feedback = correct ? 'Correct! Well done.' : `Good try. Correct answer: ${question.expected}`;
+  if (question.shape === 'oval' && session.kind === 'article') feedback += ' — Nhớ nhé: AN OVAL!';
+  speak(sentenceFor(question));
   persist();
   render();
 }
@@ -274,6 +283,11 @@ app.addEventListener('click', event => {
   const target = event.target.closest('[data-action]');
   if (!target || target.disabled) return;
   const { action, value } = target.dataset;
+  if (action === 'say') {
+    if (!('speechSynthesis' in window)) { alert('Trình duyệt này không đọc được. Con hãy mở bằng Chrome hoặc Safari.'); return; }
+    state.sound = true; persist(); $('sound').textContent = 'Sound on';
+    speak(value); return;
+  }
   if (action === 'home') { screen = 'home'; feedback = ''; render(); return; }
   if (action === 'explore') { screen = 'explore'; render(); return; }
   if (action === 'open-game') { activeGame = value; screen = 'tutorial'; render(); return; }
