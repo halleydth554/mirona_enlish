@@ -36,7 +36,7 @@ function home() {
   const card = (title, id, i) => btn(`<span class="icon" aria-hidden="true">${icons[i] || '🎥'}</span><b>${title}</b><span class="stars">${star(id)}</span>`, id === 'video' ? 'video' : 'play', id);
   show(`<section class="panel hero"><h1>${unit.title}</h1>
     <div class="shelf">${words.map(w => art(w)).join('')}</div>
-    ${btn('📖 Học bài: số ít và số nhiều', 'learn', '', 'primary')}</section>
+    ${btn('📖 Explore objects', 'learn', '', 'primary')}</section>
     <div class="menu">${games.map((g, i) => card(g.title, g.id, i)).join('')}${card('Quay video', 'video', games.length)}</div>`);
 }
 
