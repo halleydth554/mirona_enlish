@@ -89,11 +89,28 @@ function finish(id, results, startedAt) {
   show(`<section class="panel hero"><h1>Well done!</h1><h2 class="stars">${'★'.repeat(stars)}</h2><p>${score}/${results.length}</p>${btn('Back to activities', 'home', '', 'primary')}</section>`);
 }
 
+const sampleLines = () => ['Hello! My name is ' + (student?.display_name || '…').replace(/[<>]/g, '') + '.', ...videoSentences];
+function playSample(lines, rate, first = 0) {
+  if (!window.speechSynthesis) { message('Máy này chưa hỗ trợ đọc mẫu.'); return; }
+  speechSynthesis.cancel();
+  const buttons = app.querySelectorAll('[data-a="line"]');
+  const mark = index => buttons.forEach((b, i) => { b.style.background = i === index ? '#ffe082' : ''; });
+  lines.forEach((text, i) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = rate;
+    u.onstart = () => mark(first + i);
+    u.onend = () => mark(-1);
+    speechSynthesis.speak(u);
+  });
+}
+
 function video() {
   stopCamera();
   session = { startedAt: new Date().toISOString() };
   show(`<section class="panel">${back()}<h2>🎥 Con hãy quay video nhé!</h2>
-    <p>Giới thiệu tên, cầm đồ vật lên và nói (tối đa 60 giây):</p><p class="big-text">Hello! My name is …<br>${videoSentences.join('<br>')}</p>
+    <p>Giới thiệu tên, cầm đồ vật lên và nói (tối đa 60 giây):</p><p>${btn('🔊 Nghe cả đoạn mẫu', 'sample', '0.85', 'primary')} ${btn('🐢 Nghe chậm', 'sample', '0.6')}</p>
+    <p>Bấm vào từng câu để nghe và đọc theo:</p>
+    <div>${sampleLines().map((line, i) => `<p>${btn('🔈 ' + line, 'line', i, 'big-text')}</p>`).join('')}</div>
     <video id="cam" playsinline muted></video><div id="controls">${btn('Mở camera', 'camera', '', 'primary')}</div>
     <p id="feedback" class="status" role="status">Ba mẹ xem lại video trước khi nộp. Video được lưu vào Google Drive của cô giáo.</p></section>`);
 }
@@ -116,6 +133,7 @@ async function camera() {
 
 function record() {
   if (!window.MediaRecorder) { message('Trình duyệt này chưa hỗ trợ quay. Ba mẹ quay bằng ứng dụng Camera nhé.'); return; }
+  window.speechSynthesis?.cancel();
   const chunks = [];
   recorder = new MediaRecorder(stream, { videoBitsPerSecond: 1000000, audioBitsPerSecond: 96000 });
   recorder.ondataavailable = e => chunks.push(e.data);
@@ -142,7 +160,7 @@ function record() {
 const canUpload = () => Boolean(DRIVE_UPLOAD_URL && student?.id);
 const toBase64 = file => new Promise((resolve, reject) => {
   const reader = new FileReader();
-  reader.onload = () => resolve(String(reader.result).split(',')[1]);
+  reader.onload = () => resolve(String(reader.result).slice(String(reader.result).indexOf(';base64,') + 8));
   reader.onerror = () => reject(reader.error);
   reader.readAsDataURL(file);
 });
@@ -160,14 +178,15 @@ async function upload() {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ unit: unit.number, studentId: student.id, uploadId: current.uploadId, type: current.file.type, data: await toBase64(current.file) })
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => { throw new Error('link Drive trả về trang web thay vì dữ liệu (kiểm tra quyền Anyone)'); });
     if (!result.ok) throw new Error(result.error);
     if (session !== current) return;
     finish('video', [{ round: 1, try: 1, question: 'Quay video', answer: 'Đã nộp video', expected: 'Nộp video', correct: true, link: result.url }], current.startedAt);
   } catch (error) {
     console.warn('Video upload failed', error);
     buttons.forEach(b => { b.disabled = false; });
-    message('Chưa nộp được video. Kiểm tra mạng rồi bấm lại, hoặc bấm Lưu video để gửi cho cô.');
+    const uploadReason = error.message === 'Failed to fetch' ? 'không gọi được link Drive (mất mạng, sai link hoặc chưa đặt quyền Anyone)' : error.message;
+    message(`Chưa nộp được video: ${uploadReason}. Con có thể bấm Lưu video để gửi cho cô.`);
   }
 }
 
@@ -188,6 +207,8 @@ app.addEventListener('click', async event => {
     if (++session.i < session.list.length) question(); else finish(session.game.id, session.results, session.startedAt);
   }
   if (a === 'video') video();
+  if (a === 'sample') { if (recorder?.state !== 'recording') playSample(sampleLines(), Number(v)); }
+  if (a === 'line') { if (recorder?.state !== 'recording') playSample([sampleLines()[v]], 0.75, Number(v)); }
   if (a === 'camera') camera();
   if (a === 'record') record();
   if (a === 'stop') recorder?.stop();

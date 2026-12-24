@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap');
 .shapes8 {
   background:radial-gradient(ellipse at 5% 5%,#e0edff,transparent 45%),radial-gradient(ellipse at 100% 10%,#fce1ed,transparent 48%),#f6f3ff;
   --purple:#5c48b7;
@@ -132,3 +133,26 @@
   .shapes8 .game-card,
   .shapes8 .progress span { transition:none; }
 }
+
+/* mirona-ui-v2 */
+.shapes8{font-family:'Baloo 2',system-ui,sans-serif;background:#e8f0ff radial-gradient(#b9cdf5 1.5px,transparent 1.5px) 0 0/24px 24px;color:#1f2a5c}
+.shapes8 header{background:#2f55c4;border-bottom:5px solid #ffcb3d;color:#fff}
+.shapes8 header a{color:#fff}
+.shapes8 header button{color:#1f2a5c}
+.shapes8 .panel{border:3px solid #1f2a5c;box-shadow:6px 6px 0 #1f2a5c26}
+.shapes8 .hero{background:#fffdf6;border:3px solid #1f2a5c;border-radius:24px;text-align:center}
+.shapes8 h1,.shapes8 h2{font-weight:800}
+.shapes8 button{box-shadow:0 4px 0 #c9d6f2;min-height:52px}
+.shapes8 button.primary{background:#2f55c4;border-color:#2f55c4;box-shadow:0 5px 0 #1b3580;font-size:1.1rem}
+.shapes8 .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.shapes8 .game-card{border:3px solid #1f2a5c;box-shadow:0 6px 0 #1f2a5c;background:#ffe082}
+.shapes8 .game-card:nth-child(6n+2){background:#a9e6b4}
+.shapes8 .game-card:nth-child(6n+3){background:#ffc1d0}
+.shapes8 .game-card:nth-child(6n+4){background:#b5dcff}
+.shapes8 .game-card:nth-child(6n+5){background:#dccbff}
+.shapes8 .game-card:nth-child(6n){background:#ffd1a6}
+.shapes8 .game-card strong{font-size:1.2rem}
+.shapes8 .game-card small{color:#1f2a5c}
+.shapes8 .game-card .tag{background:#fff;letter-spacing:0}
+.shapes8 .options button{font-size:1.2rem}
+@media(max-width:640px){.shapes8 .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shapes8 .game-card strong{font-size:1rem}}
