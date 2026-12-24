@@ -225,31 +225,70 @@ function progressCell(lesson, attempts) {
   return cell;
 }
 
-function renderVideos() {
-  let box = $('videos');
-  if (!box) {
-    box = node('section', null, 'roster'); box.id = 'videos';
-    $('dashboard').insertBefore(box, $('lesson-stats').nextSibling);
+const PAGE = 12;
+let videoLimit = PAGE;
+let videoFilter = '';
+let tab = 'students';
+
+function setTab(name) {
+  tab = name;
+  const roster = $('student-table').closest('.roster');
+  roster.hidden = tab !== 'students';
+  $('videos').hidden = tab !== 'videos';
+  for (const button of document.querySelectorAll('.tabs button')) button.setAttribute('aria-pressed', String(button.dataset.tab === tab));
+}
+
+// Tạo thanh tab một lần; bộ lọc dùng chung cho cả hai tab.
+function videoBox() {
+  if ($('videos')) return $('videos');
+  const roster = $('student-table').closest('.roster');
+  const bar = node('div', null, 'tabbar');
+  const tabs = node('div', null, 'tabs');
+  for (const [name, label] of [['students', 'Học sinh'], ['videos', 'Video']]) {
+    const button = node('button', label);
+    button.type = 'button'; button.dataset.tab = name; button.onclick = () => setTab(name);
+    tabs.append(button);
   }
+  bar.append(tabs, document.querySelector('.filters'));
+  const box = node('section', null, 'roster video-panel'); box.id = 'videos';
+  $('dashboard').insertBefore(bar, roster);
+  $('dashboard').insertBefore(box, roster);
+  return box;
+}
+
+function renderVideos() {
+  const box = videoBox();
   const selected = activeLessons();
+  const signature = [$('student-search').value, $('class-filter').value, $('lesson-filter').value].join('|');
+  if (signature !== videoFilter) { videoFilter = signature; videoLimit = PAGE; }
   const rows = matchingStudents(studentsInSelectedClass()).flatMap(student => (attemptsByStudent.get(student.id) ?? [])
     .filter(attempt => selected.includes(games.get(attempt.challenge).lesson))
     .map(attempt => ({ student, attempt, url: String(answers(attempt)[0]?.link ?? '') }))
     .filter(row => row.url.startsWith('https://drive.google.com/')))
     .sort((a, b) => String(b.attempt.completed_at).localeCompare(String(a.attempt.completed_at)));
-  const list = node('div', null, 'detail-content');
-  list.style.maxHeight = '360px'; list.style.overflow = 'auto';
-  for (const { student, attempt, url } of rows) {
-    const row = node('div', null, 'game-row');
-    const link = node('a', '▶ Xem video', 'button button-secondary');
+
+  const grid = node('div', null, 'video-grid');
+  for (const { student, attempt, url } of rows.slice(0, videoLimit)) {
+    const card = node('article', null, 'video-card');
+    const link = node('a', '▶ Xem video');
     link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    row.append(node('strong', `${student.display_name} · ${student.className || unassigned}`),
-      node('span', `${lessons[games.get(attempt.challenge).lesson].title} · ${dateFormat.format(new Date(attempt.completed_at))}`, 'muted'), link);
-    list.append(row);
+    link.setAttribute('aria-label', 'Xem video của ' + student.display_name);
+    card.append(node('strong', student.display_name),
+      node('span', student.className || unassigned, 'muted'),
+      node('span', lessons[games.get(attempt.challenge).lesson].title, 'video-lesson'),
+      node('span', dateFormat.format(new Date(attempt.completed_at)), 'muted'), link);
+    grid.append(card);
   }
-  if (!rows.length) list.append(node('p', 'Chưa có video nào.', 'muted'));
-  const title = node('h2', `🎥 Video học sinh (${rows.length})`); title.style.padding = '16px 16px 0';
-  box.replaceChildren(title, list);
+  box.replaceChildren(grid);
+  if (!rows.length) box.replaceChildren(node('p', 'Chưa có video nào phù hợp với bộ lọc.', 'video-empty'));
+  if (rows.length > videoLimit) {
+    const more = node('button', 'Xem thêm (' + (rows.length - videoLimit) + ')', 'button button-secondary video-more');
+    more.type = 'button';
+    more.onclick = () => { videoLimit += PAGE; renderVideos(); };
+    box.append(more);
+  }
+  document.querySelector('.tabs [data-tab="videos"]').textContent = 'Video (' + rows.length + ')';
+  setTab(tab);
 }
 
 function render() {
