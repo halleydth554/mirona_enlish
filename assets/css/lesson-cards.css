@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap');
 .lesson-cards {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
     gap: 18px;
@@ -51,3 +52,15 @@
 @media(max-width:860px){.learning-home .lesson-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:560px){.learning-home .lesson-cards .panel{padding:14px 8px}.learning-home .lesson-cards h2{font-size:19px}.learning-home .lesson-cards .shape-preview{font-size:28px}}
 @media(max-width:340px){.learning-home .lesson-cards{grid-template-columns:1fr}}
+
+body.learning-home{background:#cdeeff;color:#17345f;font-family:'Baloo 2',system-ui,sans-serif}
+.learning-home header{background:none;border:0;box-shadow:none;max-width:1200px;margin:auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:20px}
+.learning-home header a{color:#17345f}
+.learning-home main{max-width:1200px;margin:auto;padding:0 20px}
+.learning-home .hero{background:#fff;border:3px solid #17345f;border-radius:28px;padding:40px 20px;box-shadow:none;text-align:center}
+.learning-home h1{color:#17345f;font-size:clamp(30px,5vw,44px)}
+.learning-home [hidden]{display:none!important}
+.learning-home .row{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+.learning-home #student-profile input{width:min(260px,100%);flex:none;font:inherit;color:#17345f;padding:14px 20px;border:3px solid #17345f;border-radius:20px;background:#fff}
+.learning-home #save-profile{font:inherit;font-weight:800;color:#17345f;background:#ffd84d;border:3px solid #17345f;border-radius:20px;padding:12px 24px;box-shadow:0 5px 0 #17345f}
+.learning-home #save-profile:disabled{opacity:.5}

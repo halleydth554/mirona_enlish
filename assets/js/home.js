@@ -1,6 +1,6 @@
 import { units } from "../units.js";
-import { loadSavedState } from "./core/storage.js";
-import { formatStudentProfile, getStudentProfile, saveStudentProfile } from "./services/student-profile.js";
+import { classMax } from "./services/classes.js";
+import { getStudentProfile, saveStudentProfile, studentClassName } from "./services/student-profile.js";
 
 const form = document.querySelector("#student-profile");
 const input = document.querySelector("#student-name");
@@ -13,41 +13,58 @@ for (const unit of units) {
     <h2>${unit.title}</h2><p>${unit.blurb}</p>
     <button class="primary" form="student-profile" name="lesson" value="${unit.id}" type="submit">Let's go! →</button></section>`);
 }
+const classInput = document.querySelector("#student-class");
+const save = document.querySelector("#save-profile");
+const lessons = document.querySelector("#lessons");
 const buttons = Array.from(form.elements).filter((element) => element.type === "submit");
+const order = Object.keys(lessonPages);
 
-function showSavedName() {
-  input.value = formatStudentProfile(getStudentProfile()) || loadSavedState().learnerName || "";
+const ready = () => Boolean(input.value.trim() && classInput.value.trim());
+function refresh() { save.disabled = !ready(); }
+
+function unlock(max) {
+  for (const button of buttons) {
+    if (button !== save) button.closest("section").hidden = order.indexOf(button.value) >= max;
+  }
+  lessons.hidden = !max;
+  status.textContent = max ? "" : "Lớp này chưa được cô mở. Ba mẹ kiểm tra lại tên lớp nhé.";
 }
 
-showSavedName();
-window.addEventListener("pageshow", (event) => {
-  if (event.persisted) {
-    showSavedName();
-    status.textContent = "";
+// Ô đã có sẵn thông tin thì tự lưu, học sinh không cần bấm nút.
+function autoSave() {
+  const profile = getStudentProfile();
+  if (profile) {
+    input.value = profile.display_name || "";
+    classInput.value = studentClassName(profile);
   }
-});
-
-input.addEventListener("input", () => {
+  refresh();
+  lessons.hidden = true;
   status.textContent = "";
-});
+  if (ready()) form.requestSubmit(save);
+}
+
+refresh();
+// pageshow chạy sau khi trình duyệt điền lại ô, kể cả khi bấm nút Back.
+window.addEventListener("pageshow", autoSave);
+for (const field of [input, classInput]) {
+  field.addEventListener("input", () => { status.textContent = ""; lessons.hidden = true; refresh(); });
+}
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const lesson = lessonPages[event.submitter?.value];
-  input.readOnly = true;
+  if (!ready()) return;
+  const lesson = event.submitter?.value;
   buttons.forEach((button) => { button.disabled = true; });
   status.textContent = "Đang lưu thông tin…";
-
   try {
-    const profile = await saveStudentProfile(input.value);
-    input.value = formatStudentProfile(profile);
-    if (lesson) window.location.assign(lesson);
-    else status.textContent = "Đã lưu tên và lớp.";
+    const max = await classMax(classInput.value);
+    if (max) await saveStudentProfile(`${input.value.trim()} - ${classInput.value.trim()}`);
+    unlock(max);
+    if (lessonPages[lesson] && order.indexOf(lesson) < max) window.location.assign(lessonPages[lesson]);
   } catch (error) {
     status.textContent = error.message || "Chưa lưu được tên và lớp. Hãy thử lại.";
-    input.focus();
   } finally {
-    input.readOnly = false;
     buttons.forEach((button) => { button.disabled = false; });
+    refresh();
   }
 });

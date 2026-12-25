@@ -20,3 +20,6 @@
 .galaxy .explore-question{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:8px 0 18px}
 .galaxy .explore-question p{margin:0}
 @media(prefers-reduced-motion:reduce){.galaxy .game{transition:none}}
+.galaxy video{display:block;width:min(100%,480px);margin:12px auto;border-radius:18px;background:#302659}
+.galaxy .big-text{font-size:1.35rem;font-weight:800}
+.galaxy a.save{display:inline-block;margin:8px;font-weight:800}

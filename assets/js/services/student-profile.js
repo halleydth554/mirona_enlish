@@ -1,5 +1,7 @@
 import { getSavedStudent, login, online } from "./backend.js";
 
+import { cachedMax } from "./classes.js";
+
 const LOCAL_NAME_KEY = "mirona-english:student-name";
 const LOCAL_PROFILE_KEY = "mirona-english:student-profile";
 
@@ -40,7 +42,8 @@ export async function saveStudentProfile(value) {
   }
 
   const current = getStudentProfile();
-  if (current?.display_name === name && studentClassName(current) === className) return current;
+  // Online thì luôn đăng ký lại, phòng khi server không còn hồ sơ lưu trên máy.
+  if (!online && current?.display_name === name && studentClassName(current) === className) return current;
   if (online) return login(name, className);
 
   const profile = { display_name: name, class_name: className };
@@ -50,7 +53,10 @@ export async function saveStudentProfile(value) {
 
 export function enterLesson() {
   const profile = getStudentProfile();
-  if (!profile) window.location.replace("./index.html");
+  const page = window.location.pathname.split("/").pop().replace(".html", "");
+  const lesson = ["alphabet", "numbers", "colors", "colors2", "colors5", "shapes", "shapes7", "lesson8"].indexOf(page) + 1
+    || Number(/^lesson(\d+)$/.exec(page)?.[1] || 0);
+  if (!profile || lesson > cachedMax()) window.location.replace("./index.html");
 
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && formatStudentProfile(getStudentProfile()) !== formatStudentProfile(profile)) {

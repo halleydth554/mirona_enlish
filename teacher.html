@@ -65,6 +65,18 @@
                 </div>
             </div>
 
+            <section class="class-panel" aria-labelledby="class-title">
+                <h2 id="class-title">Thêm lớp và mở bài</h2>
+                <p>Học sinh chỉ vào được lớp đã bấm Lưu ở đây.</p>
+                <form id="class-form">
+                    <input id="class-name" maxlength="40" placeholder="Lớp (G2 04)" aria-label="Lớp" autocomplete="off" required>
+                    <select id="class-max" aria-label="Mở tới bài"><option value="1">Mở tới Lesson 1</option><option value="2">Mở tới Lesson 2</option><option value="3">Mở tới Lesson 3</option><option value="4">Mở tới Lesson 4</option><option value="5">Mở tới Lesson 5</option><option value="6">Mở tới Lesson 6</option><option value="7">Mở tới Lesson 7</option><option value="8">Mở tới Lesson 8</option><option value="9" selected>Mở tới Lesson 9</option></select>
+                    <button type="submit">Lưu</button>
+                </form>
+                <p id="class-status" role="status"></p>
+                <ul id="class-list"></ul>
+            </section>
+
             <section id="lesson-stats" class="stats" aria-label="Tổng quan lớp"></section>
 
             <!-- DANH SÁCH HỌC SINH -->

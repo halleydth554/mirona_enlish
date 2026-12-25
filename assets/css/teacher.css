@@ -282,3 +282,10 @@ dialog::backdrop { background: #24173f66; }
 .video-empty{text-align:center;color:var(--muted);padding:24px}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tabbar .filters,.tabs{width:100%}.tabs button{flex:1}}
+
+.class-panel{background:#fff;border:3px solid #17345f;border-radius:24px;padding:20px;margin-bottom:20px;text-align:center;color:#17345f}
+.class-panel form,.class-panel ul{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:0;list-style:none}
+.class-panel input,.class-panel select,.class-panel button{font:inherit;color:#17345f;background:#fff;border:3px solid #17345f;border-radius:18px;padding:10px 18px;max-width:100%}
+.class-panel form button{background:#ffd84d;font-weight:800;box-shadow:0 4px 0 #17345f}
+.class-panel li{display:flex;gap:4px}
+.video-delete{margin-top:8px;padding:9px;border:1px solid #f3c2c2;border-radius:10px;background:#fff0f0;color:#a32020;font:inherit;font-weight:700;cursor:pointer}

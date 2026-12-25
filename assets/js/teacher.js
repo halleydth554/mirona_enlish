@@ -5,6 +5,8 @@ import { games as shapes7Games } from '../shapes7/config.js';
 import { games as shapes8Games } from '../shapes8/config.js';
 
 import { units } from '../units.js';
+import { DRIVE_UPLOAD_URL } from '../unit/drive.config.js';
+import { listClasses, saveClass, removeClass } from './services/classes.js';
 
 const $ = id => document.getElementById(id);
 const lessons = {
@@ -64,7 +66,7 @@ lessons.shapes = { title: 'Shapes 1', games: [
   ['shapes_robot', 'Build Your Shape Robot']
 ] };
 
-lessons.shapes7 = { title: 'Shapes 2', games: shapes7Games.map(g => ['shapes7_' + g.id, g.title]) };
+lessons.shapes7 = { title: 'Shapes 2', games: [...shapes7Games.map(g => ['shapes7_' + g.id, g.title]), ['lesson7_video', 'Quay video']] };
 lessons.shapes8 = { title: 'Shapes Review', games: shapes8Games.map(g => ['shapes8_' + g.id, g.title]) };
 for (const u of units) lessons[u.id] = { title: u.title, games: u.games };
 const lessonIds = Object.keys(lessons);
@@ -151,9 +153,42 @@ async function load() {
     if (games.has(attempt.challenge)) attemptsByStudent.get(attempt.student_id)?.push(attempt);
   }
   teacherSession = true;
+  await renderClasses();
   renderClassFilter();
   render();
 }
+
+async function renderClasses() {
+  try {
+    $('class-list').replaceChildren(...(await listClasses()).map(row => {
+      const item = node('li');
+      const edit = node('button', `${row.class_name} · Lesson ${row.max_lesson}`);
+      edit.type = 'button'; edit.title = 'Sửa lớp này';
+      edit.onclick = () => { $('class-name').value = row.class_name; $('class-max').value = row.max_lesson; };
+      const remove = node('button', '×');
+      remove.type = 'button'; remove.setAttribute('aria-label', 'Xóa lớp ' + row.class_name);
+      remove.onclick = () => {
+        if (confirm(`Xóa lớp ${row.class_name}? Học sinh lớp này sẽ không vào được bài.`)) changeClass(() => removeClass(row.class_name), 'Đã xóa lớp.');
+      };
+      item.append(edit, remove);
+      return item;
+    }));
+  } catch (error) {
+    console.warn(error);
+    $('class-status').textContent = 'Chưa tải được danh sách lớp. Hãy chạy supabase/class_access_migration.sql rồi bấm Làm mới.';
+  }
+}
+
+async function changeClass(action, done) {
+  try { await action(); $('class-status').textContent = done; await renderClasses(); }
+  catch (error) { $('class-status').textContent = 'Chưa lưu được: ' + friendlyError(error); }
+}
+
+$('class-form').onsubmit = event => {
+  event.preventDefault();
+  if (!$('class-name').value.trim()) return;
+  changeClass(() => saveClass($('class-name').value, Number($('class-max').value)), 'Đã lưu lớp.');
+};
 
 function clearDashboard() {
   teacherSession = false;
@@ -256,6 +291,35 @@ function videoBox() {
   return box;
 }
 
+// Xóa file trên Drive trước, thành công mới xóa bản ghi để còn bấm lại được.
+async function deleteVideo(student, attempt, url, button) {
+  if (!confirm(`Xóa video của ${student.display_name}? File trên Drive và kết quả bài quay sẽ bị xóa.`)) return;
+  button.disabled = true;
+  button.textContent = 'Đang xóa…';
+  try {
+    const client = await db();
+    const { session } = check(await client.auth.getSession());
+    if (!session) throw new Error('Phiên đăng nhập đã hết, hãy đăng nhập lại.');
+    // text/plain để tránh CORS preflight mà Apps Script không trả lời được.
+    const response = await fetch(DRIVE_UPLOAD_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', url, token: session.access_token })
+    });
+    const result = await response.json().catch(() => ({ ok: false, error: 'Apps Script không trả về dữ liệu' }));
+    if (!result.ok) {
+      if (result.error !== 'file not found') throw new Error(result.error);
+      if (!confirm('Không tìm thấy file trên Drive. Vẫn xóa video này khỏi trang giáo viên?')) return renderVideos();
+    }
+    const deleted = check(await client.from('game_attempts').delete().eq('id', attempt.id).select('id'));
+    if (!deleted.length) throw new Error('Chưa có quyền xóa. Hãy chạy supabase/video_delete_migration.sql.');
+    attemptsByStudent.set(student.id, attemptsByStudent.get(student.id).filter(item => item.id !== attempt.id));
+    render();
+  } catch (error) {
+    alert('Chưa xóa được video: ' + friendlyError(error));
+    renderVideos();
+  }
+}
+
 function renderVideos() {
   const box = videoBox();
   const selected = activeLessons();
@@ -277,6 +341,11 @@ function renderVideos() {
       node('span', student.className || unassigned, 'muted'),
       node('span', lessons[games.get(attempt.challenge).lesson].title, 'video-lesson'),
       node('span', dateFormat.format(new Date(attempt.completed_at)), 'muted'), link);
+    const remove = node('button', '🗑 Xóa video', 'video-delete');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Xóa video của ' + student.display_name);
+    remove.onclick = () => deleteVideo(student, attempt, url, remove);
+    card.append(remove);
     grid.append(card);
   }
   box.replaceChildren(grid);
