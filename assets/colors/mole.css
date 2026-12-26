@@ -1,0 +1,8 @@
+.mole-game { text-align: center; }
+.mole-bar { display: flex; justify-content: space-between; font-size: 1.5rem; }
+.mole-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.mole-game .mole-hole { height: 135px; position: relative; overflow: hidden; border: 0; border-radius: 16px; background: #8fd45a; padding: 0; box-shadow: none; }
+.mole-hole::after { content: ''; position: absolute; bottom: 0; left: 5%; width: 90%; height: 26px; border-radius: 50%; background: #5b3a1e; }
+.mole { position: absolute; bottom: 14px; left: 50%; width: 76px; height: 84px; margin-left: -38px; padding-top: 24px; border-radius: 38px 38px 12px 12px; background: #b9814f; color: #27331a; font-size: 1.5rem; line-height: 1; translate: 0 140%; transition: translate .18s; z-index: 1; }
+.mole-hole.up .mole { translate: 0 0; }
+.mole i { position: absolute; top: -22px; left: 6px; width: 64px; height: 40px; box-sizing: border-box; border: 3px solid #fff; border-radius: 36px 36px 6px 6px; background: var(--c); }
