@@ -1,6 +1,7 @@
-import { lessons, titles, build, norm } from './data.js';
+import { lessons, titles, build, norm, own } from './data.js';
 import { enterLesson, formatStudentProfile } from '../js/services/student-profile.js';
 import { saveAttempt } from '../js/services/backend.js';
+import { minigame } from './minigames.js';
 import { mountVideo } from '../unit/video.js';
 
 const lesson = lessons.find(l => l.n === Number(document.body.dataset.lesson));
@@ -9,7 +10,7 @@ const [bg, ink, accent, card, pattern, radius] = lesson.theme;
 for (const [k, v] of Object.entries({ bg, ink, accent, card, radius })) document.documentElement.style.setProperty(`--${k}`, v);
 document.body.style.background = `${pattern},${bg}`;
 const key = `${id}:${student?.id || formatStudentProfile(student)}`;
-let saved = { best: {}, queue: {} }, session, stopVideo, syncing = false;
+let saved = { best: {}, queue: {} }, session, stopVideo, stopGame, syncing = false;
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(key)) }; } catch { /* lần đầu */ }
 const persist = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* bộ nhớ bị chặn */ } };
 
@@ -29,13 +30,18 @@ const say = (text, rate = 0.8) => {
 const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
 function home() {
-  stopVideo?.(); stopVideo = null; session = null;
+  stopVideo?.(); stopVideo = null; stopGame?.(); stopGame = null; session = null;
   const tile = (g, icon, name) => btn(`<span class="emoji">${icon}</span><b>${name}</b><span class="stars">${starText(saved.best[g] || 0)}</span>`, g === 'video' ? 'video' : 'play', g);
   app.innerHTML = `<section class="panel"><div class="emoji">${lesson.icon}</div><h1>${lesson.title}</h1>
     <p>Bấm vào tranh để nghe từ mới</p><div class="grid">${lesson.words.map(([w, vi]) => btn(`${picture(w)}<b>${w}</b><small>${vi}</small>`, 'say', w)).join('')}</div>
     <p class="big-text">${lesson.qa(lesson.words[0][0]).join('<br>')}</p>${btn('🔊 Nghe mẫu câu', 'say', lesson.qa(lesson.words[0][0]).join(' '))}</section>
     <p class="note">⌨️ Bài có chữ “Gõ máy”: con tự gõ bằng bàn phím cho quen nhé!</p>
     <div class="menu">${lesson.games.map(g => tile(g, ...titles[g])).join('')}${tile('video', '🎥', 'Speaking: quay video')}</div>`;
+}
+
+function action(game) {
+  app.innerHTML = `<section class="panel">${btn('← Back', 'home')} <b>${titles[game][1]}</b><div id="stage"></div></section>`;
+  stopGame = minigame(app.querySelector('#stage'), { game, title: titles[game][1], sentence: w => lesson.qa(w)[1], words: lesson.words.map(w => w[0]), picture, say, norm, onDone: (r, t) => finish(game, r, t) });
 }
 
 function question() {
@@ -95,7 +101,8 @@ app.addEventListener('click', e => {
   if (a === 'home') home();
   if (a === 'say') say(v);
   if (a === 'slow') say(v, 0.5);
-  if (a === 'play') { session = { game: v, list: build(lesson, v), i: 0, results: [], startedAt: new Date().toISOString() }; question(); }
+  if (a === 'play' && v === own[lesson.n]) action(v);
+  else if (a === 'play') { session = { game: v, list: build(lesson, v), i: 0, results: [], startedAt: new Date().toISOString() }; question(); }
   if (a === 'answer') answer(v);
   if (a === 'tile' && !session.locked) { session.built.push(q.tiles[v]); b.disabled = true; app.querySelector('#slot').textContent = session.built.join(q.join); }
   if (a === 'clear' && !session.locked) question();
@@ -105,6 +112,6 @@ app.addEventListener('click', e => {
 });
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'answer') { e.preventDefault(); answer(e.target.value); } });
 app.addEventListener('paste', e => e.preventDefault()); // học viên tự gõ
-window.addEventListener('pagehide', () => stopVideo?.());
+window.addEventListener('pagehide', () => { stopVideo?.(); stopGame?.(); });
 window.addEventListener('online', sync);
 if (student) { document.querySelector('#student').textContent = formatStudentProfile(student); home(); sync(); }

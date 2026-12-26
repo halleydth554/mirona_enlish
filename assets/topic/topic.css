@@ -13,3 +13,13 @@ input{width:100%;font:inherit;font-size:24px;text-align:center;padding:12px;bord
 .bar{height:10px;background:#0002;border-radius:9px;margin:12px 0}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
 .good,.bad{padding:12px;border-radius:12px;font-size:20px;background:#dff5e7;color:#14603c}.bad{background:#fdebd2;color:#7a3e00}
 video{width:min(100%,480px);border-radius:16px;background:#222}a.save{display:inline-block;margin:8px;font-weight:800;color:var(--accent)}
+.play .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.play .two{grid-template-columns:repeat(2,1fr)}
+.play .tile{min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;font-size:18px}.play .tile img{max-width:100%;height:80px}
+.cover{position:relative;width:220px;margin:8px auto}.cover img{max-width:100%;height:180px;width:220px}.mask{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}.mask .tile{min-height:0;border-radius:0;background:var(--accent)}
+.dark{position:relative;--x:-200px;--y:-200px}.dark::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),transparent 60px,#05061af5 85px)}
+.jigsaw{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:240px;margin:auto}.jigsaw .tile{aspect-ratio:1;background-color:#fff;background-size:200% 200%;border-radius:4px}.jigsaw .on{outline:5px solid #f08c00}
+.play .tile{min-width:0;font-size:15px;overflow-wrap:anywhere}
+.sky{position:relative;height:360px;margin:10px 0;overflow:hidden;border-radius:16px;background:linear-gradient(#bfe6ff,#fff)}
+.sky .fly{position:absolute;top:100%;width:31%;max-width:150px;aspect-ratio:1;padding:6px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}.sky .fly img{width:75%;height:75%}
+@keyframes rise{from{top:100%}to{top:-45%}}@keyframes fall{from{top:-45%}to{top:100%}}
+.sky .fly.boom{box-shadow:0 0 0 12px #ffd43b;scale:1.2;transition:.3s;animation-play-state:paused!important}.sky .fly.show{box-shadow:0 0 0 8px #c92a2a;animation-play-state:paused!important}

@@ -3,7 +3,8 @@ const list = s => s.split(',').map(p => p.split(':'));
 const art = w => /^(Maths|Science|Social Studies|Music|Art|English|Vietnamese|P\.E|IT|family|paper)$/.test(w) ? w : (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 const colors = { 'pencil case': 'blue', board: 'green', computer: 'blue', bookcase: 'brown', notebook: 'green' };
 const people = { old: 'grandmother', young: 'sister', fat: 'grandfather', thin: 'father', tall: 'uncle', short: 'brother' };
-const L = (n, title, icon, words, qa, games, theme) => ({ n, title, icon, words: list(words), qa, games: games.split(' '), theme });
+export const own = { 10: 'erase', 11: 'torch', 12: 'rain', 13: 'doors', 14: 'memory', 15: 'puzzle', 16: 'simon', 17: 'vanish', 18: 'whack', 19: 'flower', 20: 'spin', 21: 'zap' };
+const L = (n, title, icon, words, qa, games, theme) => ({ n, title, icon, words: list(words), qa, games: [own[n], ...games.split(' ')].filter(Boolean), theme });
 // theme: [nền, chữ, màu nhấn, nền thẻ, hoạ tiết, bo góc]
 const dots = c => `radial-gradient(${c} 3px,transparent 4px) 0 0/28px 28px`;
 const stripes = (a, c) => `repeating-linear-gradient(${a},${c} 0 12px,transparent 12px 36px)`;
@@ -36,7 +37,7 @@ export const lessons = [
     w => ['How do you feel?', `I feel ${w}.`], 'pick scramble missing type order qa', ['#141a46', '#1c1f4a', '#4b3fbf', '#f4f2ff', `${dots('#ffffff66')},radial-gradient(circle at 85% 10%,#ffe9a3 45px,transparent 47px)`, '20px'])
 ];
 
-export const titles = { listen: ['👂', 'Nghe và chọn tranh'], pick: ['⭕', 'Nhìn và khoanh từ'], match: ['🔗', 'Nối từ với tranh'], missing: ['🧩', 'Điền chữ còn thiếu'], scramble: ['🔀', 'Xếp chữ thành từ'], type: ['⌨️', 'Gõ máy: viết từ'], qa: ['💬', 'Gõ máy: trả lời câu hỏi'], dictation: ['🎧', 'Gõ máy: nghe và chép'], order: ['🚂', 'Xếp từ thành câu'], article: ['🅰️', 'Điền a / an'], hidden: ['🔍', 'Tìm từ bị giấu'], yesno: ['✅', 'Yes hay No?'], odd: ['🙅', 'Tìm từ khác loại'], count: ['🔢', 'Đếm và gõ câu'] };
+export const titles = { rain: ['🎈', 'Game: Bắt bong bóng'], zap: ['☄️', 'Game gõ: Chặn sao băng'], erase: ['🧽', 'Game: Lau bảng đoán tranh'], torch: ['🔦', 'Game: Soi đèn pin'], doors: ['🚪', 'Game: Cánh cửa bí mật'], memory: ['🃏', 'Game: Lật thẻ trí nhớ'], puzzle: ['🧩', 'Game: Ghép tranh'], simon: ['🤸', 'Game: Simon says'], vanish: ['👻', 'Game: Ai biến mất?'], whack: ['🏠', 'Game: Ló ra là bắt'], flower: ['🌸', 'Game gõ: Cứu bông hoa'], spin: ['🎡', 'Game: Vòng quay cảm xúc'], listen: ['👂', 'Nghe và chọn tranh'], pick: ['⭕', 'Nhìn và khoanh từ'], match: ['🔗', 'Nối từ với tranh'], missing: ['🧩', 'Điền chữ còn thiếu'], scramble: ['🔀', 'Xếp chữ thành từ'], type: ['⌨️', 'Gõ máy: viết từ'], qa: ['💬', 'Gõ máy: trả lời câu hỏi'], dictation: ['🎧', 'Gõ máy: nghe và chép'], order: ['🚂', 'Xếp từ thành câu'], article: ['🅰️', 'Điền a / an'], hidden: ['🔍', 'Tìm từ bị giấu'], yesno: ['✅', 'Yes hay No?'], odd: ['🙅', 'Tìm từ khác loại'], count: ['🔢', 'Đếm và gõ câu'] };
 
 const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
 const some = (a, n) => mix(a).slice(0, n);
