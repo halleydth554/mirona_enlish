@@ -1,6 +1,6 @@
 import { db, check, online } from './backend.js';
 
-export const LAST_LESSON = 9;
+export const LAST_LESSON = 21;
 const KEY = 'mirona-english:max-lesson';
 export const normalizeClass = value => value.trim().replace(/\s+/gu, ' ').toUpperCase();
 export const cachedMax = () => Number(localStorage.getItem(KEY) ?? LAST_LESSON);

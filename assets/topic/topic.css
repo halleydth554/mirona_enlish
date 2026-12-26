@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:ui-rounded,system-ui,sans-serif;color:var(--ink)}
+header{display:flex;justify-content:space-between;gap:10px;padding:14px 18px;background:var(--card);border-bottom:5px solid var(--accent)}header a{color:var(--accent);font-weight:800}
+main{max-width:860px;margin:auto;padding:14px}
+.panel,.note{background:var(--card);border:3px solid var(--accent);border-radius:var(--radius);padding:18px;text-align:center}.note{font-weight:800;border-style:dashed;padding:10px}
+button{font:inherit;font-weight:800;min-height:50px;padding:10px 16px;border:2px solid var(--accent);border-radius:var(--radius);background:var(--card);color:var(--ink);cursor:pointer}button:disabled{opacity:.35}button.primary{background:var(--accent);color:#fff}
+:focus-visible{outline:3px solid #f08c00;outline-offset:2px}
+.grid,.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.menu button,.grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+img{width:100%;max-width:150px;height:110px;object-fit:contain;background:#fff;border-radius:8px}.small img{height:70px}
+.pics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px}.pics img{width:150px}
+.emoji{font-size:44px}.stars{color:#b86e00;font-size:22px}.big-text{font-size:1.35rem;font-weight:800}.gap{letter-spacing:4px;overflow-wrap:anywhere}
+.slot{font-size:28px;border-bottom:3px dashed var(--accent);min-height:44px}
+input{width:100%;font:inherit;font-size:24px;text-align:center;padding:12px;border:3px solid var(--accent);border-radius:12px}
+.bar{height:10px;background:#0002;border-radius:9px;margin:12px 0}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.good,.bad{padding:12px;border-radius:12px;font-size:20px;background:#dff5e7;color:#14603c}.bad{background:#fdebd2;color:#7a3e00}
+video{width:min(100%,480px);border-radius:16px;background:#222}a.save{display:inline-block;margin:8px;font-weight:800;color:var(--accent)}

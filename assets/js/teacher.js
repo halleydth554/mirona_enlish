@@ -28,7 +28,8 @@ lessons.colors = {
         ['colors_pop', 'Listen & Pop'],
         ['colors_paint', 'Magic Paintbrush'],
         ['colors_detect', 'Color Detective'],
-        ['colors_sentence', 'Build a Sentence']
+        ['colors_sentence', 'Build a Sentence'],
+        ['lesson3_video', 'Quay video']
     ]
 };
 
@@ -89,7 +90,7 @@ function node(tag, text, className) {
 
 // Generate summary, filter options and table headers from the same catalog.
 function initLessonLayout() {
-  const icons = ['Aa','123','🎨','🖍️','🌈','🔷','⭐','🔶','🎒'];
+  const icons = ['Aa','123','🎨','🖍️','🌈','🔷','⭐','🔶','🎒','🖍️','🏫','🚌','🚪','🔬','🎨','🦸','🏡','👪','📏','😊','🌙'];
   const stats = $('lesson-stats');
   const addStat = (id, title, icon, color, subtitle) => {
     const card = node('article', null, 'stat-card');

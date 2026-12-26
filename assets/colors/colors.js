@@ -1,3 +1,4 @@
+import {mountVideo} from '../unit/video.js';
 import {saveAttempt} from '../js/services/backend.js';
 import {colors,games} from './config.js';
 import {enterLesson,formatStudentProfile} from '../js/services/student-profile.js';
@@ -7,7 +8,7 @@ const names=Object.keys(colors), objects=['balloon','kite','umbrella','ball','fl
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const key='colors:v1:'+ (student?.id||JSON.stringify([student?.display_name,student?.class_name]));
 let state={best:{},session:null,sound:true,seen:[]};try{state={...state,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
-let screen='home',s=state.session,selected=0,slow=false,run=0,playing=false,tutorial=null,help=false,audioReady=false,audioStatus='',storageError=false;
+let screen='home',s=state.session,selected=0,slow=false,run=0,playing=false,tutorial=null,help=false,audioReady=false,audioStatus='',storageError=false,stopVideo=null;
 function persist(){state.session=s;try{localStorage.setItem(key,JSON.stringify(state))}catch{storageError=true}}
 
 let syncing = false;
@@ -72,6 +73,43 @@ async function syncResults() {
     }
 }
 
+// Bài speaking: học sinh đọc theo mẫu rồi quay video nộp cho cô.
+function openVideo() {
+    stop();
+    screen = 'video';
+    stopVideo = mountVideo(app, {
+        student,
+        unitNumber: 3,
+        sentences: ['What color is it?', ...names.map(c => `It's ${c}.`)],
+        intro: 'Giới thiệu tên, cầm đồ vật có màu lên và nói (tối đa 60 giây):',
+        onHome: () => navigate('home'),
+        onDone: finishVideo
+    });
+}
+
+function finishVideo(results, startedAt) {
+    stopVideo?.();
+    state.best.video = { accuracy: 100 };
+
+    if (student?.id) {
+        const id = crypto.randomUUID();
+        state.queue[id] = {
+            id,
+            game: { id: 'lesson3_video' },
+            startedAt,
+            completedAt: new Date().toISOString(),
+            score: 10,
+            totalRounds: 1,
+            results,
+            stars: 3
+        };
+    }
+
+    persist();
+    navigate('home');
+    syncResults();
+}
+
 let pendingSpeech = null;
 
 const stop=()=>{run++;playing=false;if(pendingSpeech)pendingSpeech(false);stopSpeech()};
@@ -82,7 +120,7 @@ const btn=(text,a,v='',cl='',disabled=false)=>`<button type="button" data-a="${a
 const game=id=>games.find(g=>g.id===id&&g.enabled);
 function pool(id){if(id==='pop')return names.flatMap(c=>names.filter(x=>x!==c).map(omit=>({c,opts:shuffle(names.filter(x=>x!==omit))})));return names.flatMap(c=>objects.map(o=>({c,o,opts:shuffle(names),scene:shuffle([c,...shuffle(names.filter(x=>x!==c)).slice(0,3)]).map((color,i)=>({color,o:objects[(objects.indexOf(o)+i)%objects.length]})),tokens:shuffle(['It','is',c,'.'])})));}
 function questions(id,count){if(!Number.isInteger(count)||count<1)throw Error('Invalid question count');const p=pool(id), groups=Object.fromEntries(names.map(c=>[c,shuffle(p.filter(q=>q.c===c))]));if(count>p.length)throw Error('Not enough unique questions');const result=[];while(result.length<count){for(const c of shuffle(names)){if(groups[c].length&&result.length<count)result.push(groups[c].pop())}}return result}
-function home(){return `<section class="cw-panel cw-hero"><div>LESSON 03 · COLORS</div><div class="cw-large">${art('kite','purple')}</div><h1>Color World</h1><p>Learn, paint and play!</p><b>${games.filter(g=>g.enabled&&state.best[g.id]).length}/${games.filter(g=>g.enabled).length} challenges completed</b></section><section class="cw-panel">${btn(`${art('flower','yellow')}<span><b>Explore Colors</b><small>5 colors · Listen and learn</small></span>`,'explore','','cw-game')}${s&&!s.done?btn('Continue my game','resume','','cw-primary'):''}${games.filter(g=>g.enabled).map(g=>btn(`${art(g.icon,'purple')}<span><b>${g.title}</b><small>${g.count} questions ${state.best[g.id]?' · '+state.best[g.id].accuracy+'% best':''}</small></span>`,'tutorial',g.id,'cw-game')).join('')}<p>${Object.keys(state.queue).length     ? 'Results pending sync. Please check your connection.'     : 'Completed games are synced to your teacher.'}</p></section>`}
+function home(){return `<section class="cw-panel cw-hero"><div>LESSON 03 · COLORS</div><div class="cw-large">${art('kite','purple')}</div><h1>Color World</h1><p>Learn, paint and play!</p><b>${games.filter(g=>g.enabled&&state.best[g.id]).length+(state.best.video?1:0)}/${games.filter(g=>g.enabled).length+1} challenges completed</b></section><section class="cw-panel">${btn(`${art('flower','yellow')}<span><b>Explore Colors</b><small>5 colors · Listen and learn</small></span>`,'explore','','cw-game')}${s&&!s.done?btn('Continue my game','resume','','cw-primary'):''}${games.filter(g=>g.enabled).map(g=>btn(`${art(g.icon,'purple')}<span><b>${g.title}</b><small>${g.count} questions ${state.best[g.id]?' · '+state.best[g.id].accuracy+'% best':''}</small></span>`,'tutorial',g.id,'cw-game')).join('')}${btn(`${art('star','red')}<span><b>Speaking: Say the Colors</b><small>🎥 Listen, say and record${state.best.video?' · Done ✓':''}</small></span>`,'video','','cw-game')}<p>${Object.keys(state.queue).length     ? 'Results pending sync. Please check your connection.'     : 'Completed games are synced to your teacher.'}</p></section>`}
 function explore(){let c=names[selected];return `<section class="cw-panel"><h2>Explore Colors</h2><div class="cw-large">${art('balloon',c)}</div><h1>${c}</h1><p>What color is it?</p><h2>It's ${c}.</h2><div class="cw-row">${names.map((n,i)=>btn(`<span style="display:block;width:32px;height:32px;border-radius:50%;background:${colors[n]};margin:auto"></span>${n}`,'color',i)).join('')}</div><div class="cw-row">${btn('←','prev')}${btn('Listen','word','','cw-primary')}${btn('Listen to sentence','phrase')}${btn('→','nextcolor')}</div><div class="cw-row">${btn(playing?'Stop':'Play All','all')}${btn(slow?'Slow audio':'Normal audio','slow')}${btn('Back','home')}</div></section>`}
 function tutorialView(){const g=game(tutorial);return `<section class="cw-panel"><h1>How to Play</h1><h2>${g.title}</h2><div class="cw-large">${art(g.icon,'red')}</div>${g.steps.map((t,i)=>`<p><b>${i+1}.</b> ${t}</p>`).join('')}<div class="cw-row">${btn('Listen to instructions','instructions')}${btn('Try a sample','sample')}</div><div class="cw-row">${btn(help?'Continue game':"Let's Play!",'launch','','cw-primary')}${btn(help?'Close':'Back','closehelp')}</div></section>`}
 let sample=null;
@@ -91,15 +129,15 @@ if(d.kind==='paint')body=`<h2>Color the ${q.o} ${q.c}.</h2>${btn('🔊 Listen','
 if(d.kind==='detect')body=`<h2>Find something ${q.c}.</h2>${btn('🔊 Listen','listen')}<div class="cw-grid cw-scene">${q.scene.map((x,i)=>btn(art(x.o,x.color),'answer',x.color,'cw-object',locked).replace('type="button"',`type="button" aria-label="Object ${i+1}"`)).join('')}</div>`;
 if(d.kind==='sentence')body=`<h2>What color is it?</h2><div class="cw-large">${art(q.o,q.c)}</div><div class="cw-slots">${d.tokens.map(i=>q.tokens[i]).join(' ')||'…'}</div><div class="cw-row">${q.tokens.map((t,i)=>btn(t,'token',i,'',locked||d.tokens.includes(i))).join('')}</div><div class="cw-row">${btn('Undo','undo','', '',locked||!d.tokens.length)}${btn('Check sentence','check','','cw-primary',locked||d.tokens.length!==4)}</div>`;
 return `<section class="cw-panel"><p>${practice?'Try it! · Not scored':`${g.title} · ${d.i+1}/${d.questions.length}`}</p><div class="cw-progress"><i style="width:${(d.i+(locked?1:0))/d.questions.length*100}%"></i></div>${body}<p class="cw-feedback ${locked?'cw-ok':'cw-try'}" role="status">${d.feedback||''}</p>${locked?btn(practice?'Back to instructions':d.i===d.questions.length-1?'Finish!':'Next','advance','','cw-primary'):''}<div class="cw-row">${btn(practice?'Back to instructions':'How to Play',practice?'sampleback':'help')}${practice?'':btn('Pause & back','home')}</div></section>`}
-function render(){document.querySelector('#sound').textContent=state.sound?'Sound on':'Sound off';app.innerHTML=screen==='home'?home():screen==='explore'?explore():screen==='tutorial'?tutorialView():screen==='sample'?viewGame(sample,true):screen==='game'?viewGame(s):`<section class="cw-panel"><h1>Wonderful work!</h1><h2>${Math.round(s.score/s.questions.length*100)}% correct on the first try</h2><p>${s.questions.length} questions completed. Keep learning!</p>${btn('Play again','tutorial',s.kind)} ${btn('Back to map','home','','cw-primary')}</section>`;if(storageError)app.insertAdjacentHTML('beforeend','<p role="alert">Progress could not be saved on this device.</p>')}
+function render(){document.querySelector('#sound').textContent=state.sound?'Sound on':'Sound off';if(screen==='video')return;app.innerHTML=screen==='home'?home():screen==='explore'?explore():screen==='tutorial'?tutorialView():screen==='sample'?viewGame(sample,true):screen==='game'?viewGame(s):`<section class="cw-panel"><h1>Wonderful work!</h1><h2>${Math.round(s.score/s.questions.length*100)}% correct on the first try</h2><p>${s.questions.length} questions completed. Keep learning!</p>${btn('Play again','tutorial',s.kind)} ${btn('Back to map','home','','cw-primary')}</section>`;if(storageError)app.insertAdjacentHTML('beforeend','<p role="alert">Progress could not be saved on this device.</p>')}
 function newSession(id,qs){return {     id:crypto.randomUUID(),     startedAt:new Date().toISOString(),     kind:id,questions:qs,i:0,score:0,tries:0,correct:false,tokens:[],fill:null,paint:null,feedback:'',results:[],done:false}}
 function prompt(d){const q=d.questions[d.i];return d.kind==='pop'?q.c:d.kind==='paint'?`Color the ${q.o} ${q.c}.`:d.kind==='detect'?`Find something ${q.c}.`:'What color is it?'}
 function resetAudio(){audioReady=false;audioStatus=''}
 function navigate(to){stop();resetAudio();screen=to;render()}
 function answer(d,value,ok){if(d.correct)return;d.tries++;d.results.push({round:d.i+1,answer:value,correct:ok,try:d.tries});if(ok){d.correct=true;if(d.tries===1)d.score++;d.feedback='Great job!'}else d.feedback='Good try! Try again.';if(screen==='game')persist();render()}
 async function playAll(){if(playing){stop();render();return}if(!state.sound||!isSpeechSupported())return;stop();const r=run;playing=true;for(let i=0;i<names.length;i++){if(r!==run)return;selected=i;render();await speak(names[i],{rate:slow?.65:.9});if(r!==run)return;await new Promise(resolve=>setTimeout(resolve,750))}playing=false;render()}
-app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,d=screen==='sample'?sample:s;try{switch(a){case'home':persist();navigate('home');break;case'explore':navigate('explore');break;case'color':selected=Number(v);stop();render();say(names[selected]);break;case'prev':case'nextcolor':selected=(selected+(a==='prev'?4:1))%5;stop();render();say(names[selected]);break;case'word':say(names[selected]);break;case'phrase':say(`What color is it? It's ${names[selected]}.`);break;case'all':await playAll();break;case'slow':stop();slow=!slow;render();break;case'tutorial':if(s&&!s.done&&!confirm('Replace your paused game?'))return;tutorial=v;help=false;navigate('tutorial');break;case'help':tutorial=s.kind;help=true;navigate('tutorial');break;case'closehelp':case'launch':if(help){help=false;navigate('game');break}if(a==='closehelp'){navigate('home');break}s=newSession(tutorial,questions(tutorial,game(tutorial).count));persist();navigate('game');break;case'resume':navigate('game');break;case'instructions':say(game(tutorial).steps.join(' '));break;case'sample':sample=newSession(tutorial,[pool(tutorial)[0]]);navigate('sample');break;case'sampleback':navigate('tutorial');break;case'listen':{const current=d,which=screen,index=d.i;audioStatus='Playing…';audioReady=false;render();const speechRun=run+1;const ok=await say(prompt(d));if(run!==speechRun||screen!==which||current.i!==index||current!==(screen==='sample'?sample:s))return;audioReady=ok;audioStatus=ok?'Choose your answer.':'Audio unavailable. Turn on sound and try again.';render();break}case'paint':d.paint=v;if(screen==='game')persist();render();break;case'apply':if(d.paint)d.fill=d.paint;if(screen==='game')persist();render();break;case'token':d.tokens.push(Number(v));if(screen==='game')persist();render();break;case'undo':d.tokens.pop();if(screen==='game')persist();render();break;case'answer':if(d.kind==='pop'&&!audioReady)return;answer(d,v,v===d.questions[d.i].c);break;case'check':{const q=d.questions[d.i],value=d.kind==='paint'?d.fill:d.tokens.map(i=>q.tokens[i]).join(' ');answer(d,value,d.kind==='paint'?value===q.c:value===`It is ${q.c} .`);break}case'advance':if(screen==='sample'){navigate('tutorial');break}if(s.i+1===s.questions.length){s.done=true;const accuracy=Math.round(s.score/s.questions.length*100);state.best[s.kind]={accuracy:Math.max(accuracy,state.best[s.kind]?.accuracy||0)};queueResult(); persist(); navigate('result'); syncResults(); break}s.i++;Object.assign(s,{correct:false,tries:0,tokens:[],fill:null,paint:null,feedback:''});persist();navigate('game');break}}catch(err){app.insertAdjacentHTML('beforeend','<p role="alert">Unable to start or continue. Please check the lesson configuration.</p>');console.warn(err)}});
-if(student){document.querySelector('#student').textContent=formatStudentProfile(student);document.querySelector('#sound').onclick=()=>{state.sound=!state.sound;stop();resetAudio();persist();render()};window.addEventListener('pagehide',()=>{stop();persist()});render()}
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,d=screen==='sample'?sample:s;try{switch(a){case'video':openVideo();break;case'home':persist();navigate('home');break;case'explore':navigate('explore');break;case'color':selected=Number(v);stop();render();say(names[selected]);break;case'prev':case'nextcolor':selected=(selected+(a==='prev'?4:1))%5;stop();render();say(names[selected]);break;case'word':say(names[selected]);break;case'phrase':say(`What color is it? It's ${names[selected]}.`);break;case'all':await playAll();break;case'slow':stop();slow=!slow;render();break;case'tutorial':if(s&&!s.done&&!confirm('Replace your paused game?'))return;tutorial=v;help=false;navigate('tutorial');break;case'help':tutorial=s.kind;help=true;navigate('tutorial');break;case'closehelp':case'launch':if(help){help=false;navigate('game');break}if(a==='closehelp'){navigate('home');break}s=newSession(tutorial,questions(tutorial,game(tutorial).count));persist();navigate('game');break;case'resume':navigate('game');break;case'instructions':say(game(tutorial).steps.join(' '));break;case'sample':sample=newSession(tutorial,[pool(tutorial)[0]]);navigate('sample');break;case'sampleback':navigate('tutorial');break;case'listen':{const current=d,which=screen,index=d.i;audioStatus='Playing…';audioReady=false;render();const speechRun=run+1;const ok=await say(prompt(d));if(run!==speechRun||screen!==which||current.i!==index||current!==(screen==='sample'?sample:s))return;audioReady=ok;audioStatus=ok?'Choose your answer.':'Audio unavailable. Turn on sound and try again.';render();break}case'paint':d.paint=v;if(screen==='game')persist();render();break;case'apply':if(d.paint)d.fill=d.paint;if(screen==='game')persist();render();break;case'token':d.tokens.push(Number(v));if(screen==='game')persist();render();break;case'undo':d.tokens.pop();if(screen==='game')persist();render();break;case'answer':if(d.kind==='pop'&&!audioReady)return;answer(d,v,v===d.questions[d.i].c);break;case'check':{const q=d.questions[d.i],value=d.kind==='paint'?d.fill:d.tokens.map(i=>q.tokens[i]).join(' ');answer(d,value,d.kind==='paint'?value===q.c:value===`It is ${q.c} .`);break}case'advance':if(screen==='sample'){navigate('tutorial');break}if(s.i+1===s.questions.length){s.done=true;const accuracy=Math.round(s.score/s.questions.length*100);state.best[s.kind]={accuracy:Math.max(accuracy,state.best[s.kind]?.accuracy||0)};queueResult(); persist(); navigate('result'); syncResults(); break}s.i++;Object.assign(s,{correct:false,tries:0,tokens:[],fill:null,paint:null,feedback:''});persist();navigate('game');break}}catch(err){app.insertAdjacentHTML('beforeend','<p role="alert">Unable to start or continue. Please check the lesson configuration.</p>');console.warn(err)}});
+if(student){document.querySelector('#student').textContent=formatStudentProfile(student);document.querySelector('#sound').onclick=()=>{state.sound=!state.sound;stop();resetAudio();persist();render()};window.addEventListener('pagehide',()=>{stop();stopVideo?.();persist()});render()}
 if (student?.id) {
     window.addEventListener('online', syncResults);
 
