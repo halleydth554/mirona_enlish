@@ -1,3 +1,4 @@
+import { grammarBox } from '../grammar-box.js';
 import { LESSON_WORDS, GAME_CATALOG } from "../data/lesson.js";
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (character) => ({
@@ -21,7 +22,7 @@ export function renderHome(state) {
         <p>Explore three magical islands, practise your ABCs and collect shiny stars.</p>
         <div class="hero-actions">
           <button class="button button-primary button-large" data-action="start" data-game="matching">Start my adventure <span>🚀</span></button>
-          <button class="button button-soft" data-action="library">Explore A–Z <span>📚</span></button>
+          <button class="button button-soft" data-action="library">Explore <span>📚</span></button>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -99,6 +100,7 @@ export function renderLibrary() {
         </button>
       `).join("")}
     </section>
+    ${grammarBox('alphabet')}
     <section class="say-it-panel">
       <span class="say-it-icon">🗣️</span>
       <div><strong>Ask and answer!</strong><p>What letter is it? — It's letter Aa.</p></div>

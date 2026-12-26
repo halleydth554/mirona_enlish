@@ -1,3 +1,4 @@
+import { grammarBox } from '../js/grammar-box.js';
 import { colors, shapeNames, shapeInfo, games, makeQuestions } from './config.js';
 import { enterLesson, formatStudentProfile, getStudentProfile } from '../js/services/student-profile.js';
 import { saveAttempt } from '../js/services/backend.js';
@@ -86,7 +87,7 @@ function renderHome() {
     ${ovalRule}
     <div class="stars">${'★'.repeat(Object.values(state.best).reduce((sum, item) => sum + item.stars, 0))}</div>
     <p><strong>${completed}/${games.length} activities completed</strong></p>
-    ${button('Explore all 8 shapes', 'explore', '', 'primary')}
+    ${button('Explore', 'explore', '', 'primary')}
     ${session && !session.done ? button('Continue activity', 'resume', '', 'primary') : ''}
   </section>
   <section class="game-grid">
@@ -127,7 +128,7 @@ function renderExplore() {
     </div>
   </div>`;
   return `<section class="panel">
-    <span class="tag">EXPLORE · REVIEW 8 SHAPES</span>
+    <span class="tag">EXPLORE</span>
     <h1>Meet the shapes!</h1>
     ${ovalRule}
     ${button('🔊 An oval', 'say', 'An oval. It is an oval.', 'primary')}
@@ -136,7 +137,7 @@ function renderExplore() {
       ${button('🔊 Listen', 'say', 'What shape is it?')}
     </div>
     <div class="explore-grid">${shapeNames.map(card).join('')}</div>
-    <div class="explore-back">${button('Back to Shape World', 'home', '', 'primary')}</div>
+    ${grammarBox('shapes8')}<div class="explore-back">${button('Back to Shape World', 'home', '', 'primary')}</div>
   </section>`;
 }
 

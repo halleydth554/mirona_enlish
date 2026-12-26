@@ -1,3 +1,4 @@
+import { grammarBox } from '../js/grammar-box.js';
 // Lesson 4 - Color World 2 (pink, black, white, brown, gray, orange)
 // Games: Read & Color, Match It!, Yes or No, Spell the Color (based on the Lesson 4 slides).
 import {saveAttempt} from '../js/services/backend.js';
@@ -90,11 +91,11 @@ function questions(kind,count){
 /* ---------- screens ---------- */
 function home(){
   const enabled=games.filter(g=>g.enabled),done=enabled.filter(g=>state.best[g.id]).length;
-  return `<section class="cw-panel cw-hero"><div class="cw-eyebrow">LESSON 04 · COLORS</div><div class="cw-palette" aria-hidden="true">${names.map(dot).join('')}</div><div class="cw-large">${art('pig','pink')}</div><h1>Color World 2</h1><p>Pink, black, white, brown, gray and orange!</p><b class="cw-badge">${done}/${enabled.length} challenges completed</b></section><section class="cw-panel cw-menu">${btn(`${art('flower','orange')}<span><b>Explore Colors</b><small>${names.length} colors · Listen and learn</small></span>`,'explore','','cw-game')}${s&&!s.done?btn('Continue my game','resume','','cw-primary'):''}${enabled.map(g=>btn(`${art(g.icon,'pink')}<span><b>${g.title}</b><small>${g.count} questions ${state.best[g.id]?' · '+state.best[g.id].accuracy+'% best':''}</small></span>`,'tutorial',g.id,'cw-game')).join('')}<p class="cw-sync">${Object.keys(state.queue).length?'Results pending sync. Please check your connection.':'Completed games are synced to your teacher.'}</p></section>`;
+  return `<section class="cw-panel cw-hero"><div class="cw-eyebrow">LESSON 04 · COLORS</div><div class="cw-palette" aria-hidden="true">${names.map(dot).join('')}</div><div class="cw-large">${art('pig','pink')}</div><h1>Color World 2</h1><p>Pink, black, white, brown, gray and orange!</p><b class="cw-badge">${done}/${enabled.length} challenges completed</b></section><section class="cw-panel cw-menu">${btn(`${art('flower','orange')}<span><b>Explore</b></span>`,'explore','','cw-game')}${s&&!s.done?btn('Continue my game','resume','','cw-primary'):''}${enabled.map(g=>btn(`${art(g.icon,'pink')}<span><b>${g.title}</b><small>${g.count} questions ${state.best[g.id]?' · '+state.best[g.id].accuracy+'% best':''}</small></span>`,'tutorial',g.id,'cw-game')).join('')}<p class="cw-sync">${Object.keys(state.queue).length?'Results pending sync. Please check your connection.':'Completed games are synced to your teacher.'}</p></section>`;
 }
 function explore(){
   const c=names[selected];
-  return `<section class="cw-panel"><h2>Explore Colors</h2><div class="cw-stage"><div class="cw-large">${art('blob',c)}</div></div><h1 class="cw-name">${c}</h1><p>What color do you like?</p><h2>I like ${c}.</h2><div class="cw-row cw-chips">${names.map((n,i)=>btn(`${dot(n)}${n}`,'color',i,i===selected?'cw-selected':'')).join('')}</div><div class="cw-row">${btn('←','prev')}${btn('Listen','word','','cw-primary')}${btn('Listen to sentence','phrase')}${btn('→','nextcolor')}</div><div class="cw-row">${btn(playing?'Stop':'Play All','all')}${btn(slow?'Slow audio':'Normal audio','slow')}${btn('Back','home')}</div></section>`;
+  return `<section class="cw-panel"><h2>Explore</h2><div class="cw-stage"><div class="cw-large">${art('blob',c)}</div></div><h1 class="cw-name">${c}</h1><p>What color do you like?</p><h2>I like ${c}.</h2><div class="cw-row cw-chips">${names.map((n,i)=>btn(`${dot(n)}${n}`,'color',i,i===selected?'cw-selected':'')).join('')}</div><div class="cw-row">${btn('←','prev')}${btn('Listen','word','','cw-primary')}${btn('Listen to sentence','phrase')}${btn('→','nextcolor')}</div><div class="cw-row">${btn(playing?'Stop':'Play All','all')}${btn(slow?'Slow audio':'Normal audio','slow')}${btn('Back','home')}</div>${grammarBox('colors2')}</section>`;
 }
 function tutorialView(){
   const g=game(tutorial);

@@ -2,7 +2,7 @@
 const list = s => s.split(',').map(p => p.split(':'));
 const art = w => /^(Maths|Science|Social Studies|Music|Art|English|Vietnamese|P\.E|IT|family|paper)$/.test(w) ? w : (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 const colors = { 'pencil case': 'blue', board: 'green', computer: 'blue', bookcase: 'brown', notebook: 'green' };
-const people = { old: 'grandmother', young: 'sister', fat: 'grandfather', thin: 'father', tall: 'uncle', short: 'brother' };
+const people = { old: 'grandmother', young: 'sister', fat: 'uncle', thin: 'aunt', tall: 'father', short: 'brother' };
 export const own = { 10: 'erase', 11: 'torch', 12: 'rain', 13: 'doors', 14: 'memory', 15: 'puzzle', 16: 'simon', 17: 'vanish', 18: 'whack', 19: 'flower', 20: 'spin', 21: 'zap' };
 const L = (n, title, icon, words, qa, games, theme) => ({ n, title, icon, words: list(words), qa, games: [own[n], ...games.split(' ')].filter(Boolean), theme });
 // theme: [nền, chữ, màu nhấn, nền thẻ, hoạ tiết, bo góc]

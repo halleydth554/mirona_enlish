@@ -1,0 +1,27 @@
+/* Ô từ vựng to cho học sinh dễ nhìn + khung ngữ pháp. */
+.grid.vocab{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.grid.vocab button{padding:14px 8px;font-size:30px;line-height:1.25}
+.grid.vocab img{max-width:100%;height:210px}
+.grid.vocab small{font-size:22px}
+.grid.vocab .item{width:180px;height:180px}
+.grid.vocab .emoji{font-size:110px}
+@media(max-width:560px){.grid.vocab{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.vocab button{font-size:23px;overflow-wrap:anywhere;padding:10px 4px}.grid.vocab img{height:130px}.grid.vocab small{font-size:17px}.grid.vocab .item{width:120px;height:120px}}
+.grammar-box{margin:18px 0;padding:14px 16px;border:3px dashed currentColor;border-radius:18px;background:#fff;color:#27245a;font-size:20px;line-height:1.6;text-align:center}
+.grammar-box h2{margin:0 0 6px}.grammar-box p{font-size:24px;margin:8px 0}
+.grammar-box ul{display:inline-block;text-align:left;margin:8px 0 0;padding-left:20px}
+.grammar-box button{font-size:20px;min-width:48px;min-height:44px;border:2px solid currentColor;border-radius:12px;background:#fff;cursor:pointer}
+/* lesson 2 */
+.grid.numbers .tile{min-height:120px}.grid.numbers .tile b{font-size:52px}.grid.numbers .tile small{font-size:clamp(17px,2.4vw,24px)}
+/* lesson 3–5 */
+#color-app .cw-chips button,#color-app .c5-chips button{font-size:24px;min-height:64px;padding:12px 20px}
+#color-app .cw-name,#color-app .c5-name{font-size:clamp(44px,9vw,72px)}
+/* lesson 6–8 */
+.explore-card h2{font-size:32px}.explore-card p{font-size:20px}
+.shapes8 .explore-card .shape-art{width:150px;height:150px}
+.explore-card svg{min-width:140px;min-height:140px}
+@media(max-width:560px){.explore-card h2{font-size:25px}.explore-card svg,.shapes8 .explore-card .shape-art{min-width:0;min-height:0;width:120px;height:120px}}
+/* lesson 1 */
+.letter-card .letter-pair{font-size:1.45em}.letter-card .letter-emoji{font-size:64px}.letter-card .letter-word{font-size:1.35rem}
+.letter-grid{grid-template-columns:repeat(auto-fill,minmax(min(45%,170px),1fr))!important}
+@media(max-width:560px){.grid.numbers{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}.grid.numbers .tile{min-width:0;padding:6px 2px}.grid.numbers .tile b{font-size:36px}.grid.numbers .tile small{font-size:13px;overflow-wrap:anywhere}}
+.letter-grid .letter-card{height:auto;min-height:200px;padding:18px 8px;gap:8px}

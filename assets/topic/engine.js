@@ -1,6 +1,8 @@
 import { lessons, titles, build, norm, own } from './data.js';
 import { enterLesson, formatStudentProfile } from '../js/services/student-profile.js';
 import { saveAttempt } from '../js/services/backend.js';
+import '../css/big-vocab.css';
+import { grammar } from './grammar.js';
 import { minigame } from './minigames.js';
 import { mountVideo } from '../unit/video.js';
 
@@ -33,10 +35,20 @@ function home() {
   stopVideo?.(); stopVideo = null; stopGame?.(); stopGame = null; session = null;
   const tile = (g, icon, name) => btn(`<span class="emoji">${icon}</span><b>${name}</b><span class="stars">${starText(saved.best[g] || 0)}</span>`, g === 'video' ? 'video' : 'play', g);
   app.innerHTML = `<section class="panel"><div class="emoji">${lesson.icon}</div><h1>${lesson.title}</h1>
-    <p>Bấm vào tranh để nghe từ mới</p><div class="grid">${lesson.words.map(([w, vi]) => btn(`${picture(w)}<b>${w}</b><small>${vi}</small>`, 'say', w)).join('')}</div>
-    <p class="big-text">${lesson.qa(lesson.words[0][0]).join('<br>')}</p>${btn('🔊 Nghe mẫu câu', 'say', lesson.qa(lesson.words[0][0]).join(' '))}</section>
+    ${btn('📖 Explore', 'explore', '', 'primary')}</section>
     <p class="note">⌨️ Bài có chữ “Gõ máy”: con tự gõ bằng bàn phím cho quen nhé!</p>
     <div class="menu">${lesson.games.map(g => tile(g, ...titles[g])).join('')}${tile('video', '🎥', 'Speaking: quay video')}</div>`;
+}
+
+function explore() {
+  const [patterns, tips] = grammar[lesson.n];
+  app.innerHTML = `<section class="panel">${btn('← Back', 'home')}<h2>📖 Từ mới (bấm để nghe)</h2>
+    <div class="grid vocab">${lesson.words.map(([w, vi]) => btn(`${picture(w)}<b>${w}</b><small>${vi}</small>`, 'say', w)).join('')}</div></section>
+    <section class="panel"><h2>💡 Ngữ pháp</h2>${patterns.map(p => `<p class="big-text">${p}</p>${btn('🔊 Nghe', 'say', p.replace(' — ', ' '))}`).join('')}
+    <ul class="tips">${tips.map(t => `<li>${t}</li>`).join('')}</ul></section>
+    <section class="panel"><h2>✏️ Câu ví dụ</h2>${lesson.words.map(([w]) => { const [q, a] = lesson.qa(w); return `<p>${btn(`🔊 ${q}<br>${a}`, 'say', `${q} ${a}`)}</p>`; }).join('')}
+    ${btn('Vào chơi', 'home', '', 'primary')}</section>`;
+  window.scrollTo(0, 0);
 }
 
 function action(game) {
@@ -99,6 +111,7 @@ app.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const { a, v } = b.dataset, q = session?.list?.[session.i];
   if (a === 'home') home();
+  if (a === 'explore') explore();
   if (a === 'say') say(v);
   if (a === 'slow') say(v, 0.5);
   if (a === 'play' && v === own[lesson.n]) action(v);

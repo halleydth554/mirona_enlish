@@ -1,6 +1,10 @@
 // Nội dung riêng của Unit 9. Phần chạy chung nằm ở ../unit/engine.js
 import { games, words, vi, videoSentences } from './config.js';
+import '../css/big-vocab.css';
 import { startUnit } from '../unit/engine.js';
+
+const found = import.meta.glob('./img/*.jpg', { eager: true, query: '?url', import: 'default' });
+const images = Object.fromEntries(words.map(w => [w, found[`./img/${w}.jpg`]]));
 
 export const paths = {
   book: '<path d="M20 15h55l8 8v62H28l-8-8z"/><path d="M28 23h55M28 23v62" fill="none"/>',
@@ -12,10 +16,10 @@ export const paths = {
 export const fills = { book: '#7fce8a', bag: '#ffc766', pen: '#6fb7f0', pencil: '#ff9b6b', ruler: '#d9a066' };
 
 startUnit({
-  id: 'lesson9', number: 9, title: 'New for School', games, words, videoSentences, paths, fills,
+  id: 'lesson9', number: 9, title: 'New for School', games, words, videoSentences, paths, fills, images,
   icons: ['✏️', '🔢', '🎨', '📝', '🔐', '👆', '⭕', '➕'],
   learn: ({ art, btn, back }) => `<section class="panel">${back}<h2>Từ mới (bấm để nghe)</h2>
-    <div class="grid">${words.map(w => btn(`${art(w)}<br><b>${w}</b><br>${vi[w]}`, 'say', `a ${w}`)).join('')}</div></section>
+    <div class="grid vocab">${words.map(w => btn(`${art(w)}<br><b>${w}</b><br>${vi[w]}`, 'say', `a ${w}`)).join('')}</div></section>
     <section class="panel"><h2>1️⃣ Số ít = chỉ có MỘT</h2>${art('book')}
     <p class="big-text"><mark>a</mark> book: một quyển sách</p><p>There <mark>is</mark> a book.</p>${btn('🔊 Nghe', 'say', 'There is a book.')}</section>
     <section class="panel"><h2>🔢 Số nhiều = từ HAI trở lên</h2><div class="items">${art('book')}${art('book')}${art('book')}</div>

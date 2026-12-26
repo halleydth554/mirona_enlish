@@ -12,7 +12,9 @@ try { saved = { ...saved, ...JSON.parse(localStorage.getItem(key)) }; } catch { 
 const persist = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* storage full or blocked */ } };
 let session, stopVideo;
 
-const art = (w, fill = fills[w]) => `<svg class="item" viewBox="0 0 100 100" role="img" aria-label="picture" fill="${fill}" stroke="#453764" stroke-width="4" stroke-linejoin="round">${paths[w]}</svg>`;
+const art = (w, fill = fills[w]) => unit.images?.[w]
+  ? `<img class="item" src="${unit.images[w]}" alt="picture" style="object-fit:contain${fill === '#fff' ? ';filter:grayscale(1)' : ''}">`
+  : `<svg class="item" viewBox="0 0 100 100" role="img" aria-label="picture" fill="${fill}" stroke="#453764" stroke-width="4" stroke-linejoin="round">${paths[w]}</svg>`;
 const say = text => {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
@@ -35,7 +37,7 @@ function home() {
   const card = (title, id, i) => btn(`<span class="icon" aria-hidden="true">${icons[i] || '🎥'}</span><b>${title}</b><span class="stars">${star(id)}</span>`, id === 'video' ? 'video' : 'play', id);
   show(`<section class="panel hero"><h1>${unit.title}</h1>
     <div class="shelf">${words.map(w => art(w)).join('')}</div>
-    ${btn('📖 Explore objects', 'learn', '', 'primary')}</section>
+    ${btn('📖 Explore', 'learn', '', 'primary')}</section>
     <div class="menu">${games.map((g, i) => card(g.title, g.id, i)).join('')}${card('Quay video', 'video', games.length)}</div>`);
 }
 

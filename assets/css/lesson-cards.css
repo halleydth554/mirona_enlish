@@ -64,3 +64,24 @@ body.learning-home{background:#cdeeff;color:#17345f;font-family:'Baloo 2',system
 .learning-home #student-profile input{width:min(260px,100%);flex:none;font:inherit;color:#17345f;padding:14px 20px;border:3px solid #17345f;border-radius:20px;background:#fff}
 .learning-home #save-profile{font:inherit;font-weight:800;color:#17345f;background:#ffd84d;border:3px solid #17345f;border-radius:20px;padding:12px 24px;box-shadow:0 5px 0 #17345f}
 .learning-home #save-profile:disabled{opacity:.5}
+
+/* mirona-ui-v3: thẻ nhiều màu, tranh lớn */
+body.learning-home{background:radial-gradient(#fff 3px,transparent 4px) 0 0/34px 34px,linear-gradient(180deg,#bfe7ff,#e9e2ff 45%,#ffe9f1) fixed}
+.learning-home .hero{background:linear-gradient(135deg,#fff7c7,#fff 55%,#ffe0ee);box-shadow:0 8px 0 #17345f}
+.learning-home .lesson-heading{text-align:center;font-size:clamp(28px,4vw,40px)}
+.learning-home .lesson-cards .panel{--c:#ff6b8b;--soft:#ffe3ea;background:linear-gradient(180deg,var(--soft) 0 46%,#fff 46%)!important;border:3px solid var(--c);box-shadow:0 8px 0 var(--c);border-radius:30px}
+.learning-home .lesson-cards .panel:nth-child(6n+2){--c:#f39a1e;--soft:#ffefd2}
+.learning-home .lesson-cards .panel:nth-child(6n+3){--c:#2fae6a;--soft:#dcf6e7}
+.learning-home .lesson-cards .panel:nth-child(6n+4){--c:#2a93d5;--soft:#dcf0ff}
+.learning-home .lesson-cards .panel:nth-child(6n+5){--c:#7a5cd6;--soft:#ece5ff}
+.learning-home .lesson-cards .panel:nth-child(6n){--c:#d9569f;--soft:#ffe2f2}
+.learning-home .lesson-cards .panel:hover{transform:translateY(-6px);box-shadow:0 14px 0 var(--c)}
+.learning-home .lesson-cards .panel>:is(svg,.big,.cover-pic){width:150px;height:130px;margin:0 auto 14px;background:#fff;border-radius:24px;padding:8px;box-sizing:border-box;box-shadow:0 4px 12px #17345f22}
+.learning-home .lesson-cards .panel>.big{line-height:114px;font-size:64px}
+.learning-home .lesson-cards .cover-pic{object-fit:contain;max-width:150px}
+.learning-home .lesson-cards .eyebrow{background:var(--c);color:#fff;border-radius:99px;padding:2px 14px}
+.learning-home .lesson-cards .primary{background:var(--c);border:0;border-radius:99px;font-size:20px;box-shadow:0 4px 0 #0003}
+@media(max-width:560px){.learning-home .lesson-cards .panel>:is(svg,.big,.cover-pic){width:100%;max-width:130px;height:96px}.learning-home .lesson-cards .panel>.big{line-height:80px;font-size:44px}.learning-home .lesson-cards .primary{font-size:15px}}
+.learning-home .lesson-cards .panel>.shape-preview.big{font-size:32px;gap:2px;overflow:hidden}
+.learning-home .lesson-cards .panel>.shape-preview span{font-size:28px}
+@media(max-width:560px){.learning-home .lesson-cards .panel>.shape-preview.big{font-size:24px}.learning-home .lesson-cards .panel>.shape-preview span{font-size:21px}}

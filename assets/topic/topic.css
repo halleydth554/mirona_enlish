@@ -23,3 +23,4 @@ video{width:min(100%,480px);border-radius:16px;background:#222}a.save{display:in
 .sky .fly{position:absolute;top:100%;width:31%;max-width:150px;aspect-ratio:1;padding:6px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}.sky .fly img{width:75%;height:75%}
 @keyframes rise{from{top:100%}to{top:-45%}}@keyframes fall{from{top:-45%}to{top:100%}}
 .sky .fly.boom{box-shadow:0 0 0 12px #ffd43b;scale:1.2;transition:.3s;animation-play-state:paused!important}.sky .fly.show{box-shadow:0 0 0 8px #c92a2a;animation-play-state:paused!important}
+.panel+.panel{margin-top:12px}.tips{text-align:left;line-height:1.7;margin:14px 0 0;padding-left:20px}

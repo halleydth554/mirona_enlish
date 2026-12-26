@@ -2,14 +2,20 @@ import { units } from "../units.js";
 import { classMax } from "./services/classes.js";
 import { getStudentProfile, saveStudentProfile, studentClassName } from "./services/student-profile.js";
 
+const pictures = import.meta.glob(["../topic/img/*.jpg", "../lesson9/img/bag.jpg"], { eager: true, query: "?url", import: "default" });
+const cover = (unit) => {
+  const word = unit.blurb.split(",")[0].toLowerCase().replace(/ /g, "-").replace(/\./g, "");
+  const src = unit.number === 9 ? pictures["../lesson9/img/bag.jpg"] : pictures[`../topic/img/${word}.jpg`];
+  return src ? `<img class="cover-pic" src="${src}" alt="">` : `<div class="big">${unit.icon}</div>`;
+};
 const form = document.querySelector("#student-profile");
 const input = document.querySelector("#student-name");
 const status = document.querySelector("#profile-status");
 const lessonPages = { alphabet: "./alphabet.html", numbers: "./numbers.html", colors: "./colors.html", colors2: "./colors2.html", colors5: "./colors5.html", shapes: "./shapes.html", shapes7: "./shapes7.html", shapes8: "./lesson8.html" };
 for (const unit of units) {
   lessonPages[unit.id] = `./${unit.page}`;
-  document.querySelector(".lesson-cards").insertAdjacentHTML("beforeend", `<section class="panel" style="background:#fff1d6">
-    <div class="big">${unit.icon}</div><div class="eyebrow">LESSON ${String(unit.number).padStart(2, "0")}</div>
+  document.querySelector(".lesson-cards").insertAdjacentHTML("beforeend", `<section class="panel">
+    ${cover(unit)}<div class="eyebrow">LESSON ${String(unit.number).padStart(2, "0")}</div>
     <h2>${unit.title}</h2><p>${unit.blurb}</p>
     <button class="primary" form="student-profile" name="lesson" value="${unit.id}" type="submit">Let's go! →</button></section>`);
 }

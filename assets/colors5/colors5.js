@@ -1,3 +1,4 @@
+import { grammarBox } from '../js/grammar-box.js';
 // Lesson 5 - Review Colors (11 colors)
 // Games: Look & Circle, True or False?, Look & Write, Sentence Builder, Answer Me!, Story Time.
 // Same structure as Lessons 3-4: profile from enterLesson(), results synced with saveAttempt().
@@ -223,7 +224,7 @@ function home(){
     ${all?'<p class="c5-trophy">🏆 You finished every game! Try to win more stars.</p>':''}
   </section>
   <section class="c5-panel c5-menu">
-    <div class="c5-row c5-top">${btn(`<span class="c5-ico">🎨</span><span><b>Explore Colors</b><small>${state.seen.length}/${names.length} colors</small></span>`,'explore','','c5-game')}${btn(`<span class="c5-ico">🐻</span><span><b>Brown Bear Chant</b><small>Listen and sing along</small></span>`,'chant','','c5-game')}${btn(`<span class="c5-ico">🦁</span><span><b>Animal Friends</b><small>${ZOO.length} animals</small></span>`,'zoo','','c5-game')}</div>
+    <div class="c5-row c5-top">${btn(`<span class="c5-ico">🎨</span><span><b>Explore</b></span>`,'explore','','c5-game')}${btn(`<span class="c5-ico">🐻</span><span><b>Brown Bear Chant</b><small>Listen and sing along</small></span>`,'chant','','c5-game')}${btn(`<span class="c5-ico">🦁</span><span><b>Animal Friends</b><small>${ZOO.length} animals</small></span>`,'zoo','','c5-game')}</div>
     ${s&&!s.done?btn('▶ Continue my game','resume','','c5-primary c5-wide'):''}
     ${enabled.map(g=>{const b=state.best[g.id];return btn(`<span class="c5-ico c5-ico-art">${art(g.icon,'orange')}</span><span><b>${g.title}</b><small>${g.skill} · ${g.count} questions</small></span><span class="c5-stars" aria-label="${b?b.stars:0} stars">${[1,2,3].map(i=>`<i class="${b&&i<=b.stars?'on':''}">★</i>`).join('')}</span>`,'tutorial',g.id,'c5-game c5-card'+(next&&next.id===g.id?' c5-next':''),false,`style="--accent:${g.accent}"`)}).join('')}
     <p class="c5-sync">${Object.keys(state.queue).length?'Results pending sync. Please check your connection.':student?.id?'Completed games are synced to your teacher.':'Local practice — results stay on this device.'}</p>
@@ -231,7 +232,7 @@ function home(){
 }
 function explore(){
   const c=names[selected];
-  return `<section class="c5-panel"><div class="c5-eyebrow">EXPLORE · 11 COLORS</div><div class="c5-stage c5-splash" style="--tint:${colors[c]}">${art('blob',c)}</div><h1 class="c5-name">${c}</h1><p class="c5-big">What color is it? <b>It's ${c}.</b></p><div class="c5-row c5-chips">${names.map((n,i)=>btn(`${dot(n)}${n}`,'color',i,i===selected?'c5-selected':'')).join('')}</div><div class="c5-row">${btn('←','prev')}${btn('🔊 Listen','word','','c5-primary')}${btn('🔊 Sentence','phrase')}${btn('→','nextcolor')}</div><div class="c5-row">${btn(playing?'⏹ Stop':'▶ Play all','all')}${btn(slow?'🐢 Slow audio':'🐇 Normal audio','slow')}${btn('Back','home')}</div></section>`;
+  return `<section class="c5-panel"><div class="c5-eyebrow">EXPLORE</div><div class="c5-stage c5-splash" style="--tint:${colors[c]}">${art('blob',c)}</div><h1 class="c5-name">${c}</h1><p class="c5-big">What color is it? <b>It's ${c}.</b></p><div class="c5-row c5-chips">${names.map((n,i)=>btn(`${dot(n)}${n}`,'color',i,i===selected?'c5-selected':'')).join('')}</div><div class="c5-row">${btn('←','prev')}${btn('🔊 Listen','word','','c5-primary')}${btn('🔊 Sentence','phrase')}${btn('→','nextcolor')}</div><div class="c5-row">${btn(playing?'⏹ Stop':'▶ Play all','all')}${btn(slow?'🐢 Slow audio':'🐇 Normal audio','slow')}${btn('Back','home')}</div>${grammarBox('colors5')}</section>`;
 }
 function chantScreen(){
   const rows=CHAIN.slice(0,9).map((e,i)=>`<div class="c5-chant${chantIdx===i?' on':''}">${btn(`<span class="c5-ico c5-ico-art">${art(e.n,e.c)}</span><span class="c5-lines"><b>${esc(chainLine(e))}</b><em>${esc(chainReply(CHAIN[i+1]))}</em></span><span>🔊</span>`,'line',i,'c5-game')}</div>`).join('');
