@@ -68,7 +68,7 @@ lessons.shapes = { title: 'Shapes 1', games: [
 ] };
 
 lessons.shapes7 = { title: 'Shapes 2', games: [...shapes7Games.map(g => ['shapes7_' + g.id, g.title]), ['lesson7_video', 'Quay video']] };
-lessons.shapes8 = { title: 'Shapes Review', games: shapes8Games.map(g => ['shapes8_' + g.id, g.title]) };
+lessons.shapes8 = { title: 'Shapes Review', games: [...shapes8Games.map(g => ['shapes8_' + g.id, g.title]), ['lesson8_video', 'Quay video']] };
 for (const u of units) lessons[u.id] = { title: u.title, games: u.games };
 const lessonIds = Object.keys(lessons);
 const games = new Map(lessonIds.flatMap(lesson => lessons[lesson].games.map(

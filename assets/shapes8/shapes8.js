@@ -3,6 +3,8 @@ import { colors, shapeNames, shapeInfo, games, makeQuestions } from './config.js
 import { enterLesson, formatStudentProfile, getStudentProfile } from '../js/services/student-profile.js';
 import { saveAttempt } from '../js/services/backend.js';
 
+import { openSearch, openSpeaking, openMissing, closeExtra } from './extra.js';
+
 const app = document.querySelector('#shape-app');
 const student = enterLesson();
 const $ = id => document.getElementById(id);
@@ -96,6 +98,9 @@ function renderHome() {
       <strong>${game.title}</strong><small>${game.skill} · ${game.count} questions</small>
       <span class="stars">${'★'.repeat(state.best[game.id]?.stars || 0)}${'☆'.repeat(3 - (state.best[game.id]?.stars || 0))}</span>
     </button>`).join('')}
+    <button type="button" class="game-card" data-action="search"><strong>Shape Detective</strong><small>Word search</small></button>
+    <button type="button" class="game-card" data-action="speaking"><strong>Show and Tell</strong><small>Speaking</small></button>
+    <button type="button" class="game-card" data-action="missing"><strong>What is missing?</strong><small>Memory game</small></button>
   </section>
   ${Object.keys(state.queue).length ? `<p class="notice">${Object.keys(state.queue).length} result(s) waiting to sync. ${button('Retry sync', 'sync')}</p>` : ''}
   ${syncMessage ? `<p class="notice" role="status">${escapeHtml(syncMessage)}</p>` : ''}`;
@@ -208,6 +213,7 @@ function render() {
   $('student').textContent = formatStudentProfile(student);
   $('sound').textContent = state.sound ? 'Sound on' : 'Sound off';
   $('speed').textContent = state.slow ? 'Slow' : 'Normal';
+  if (screen === 'extra') return;
   app.innerHTML = screen === 'home' ? renderHome()
     : screen === 'explore' ? renderExplore()
     : screen === 'tutorial' ? renderTutorial()
@@ -235,6 +241,21 @@ function submit(value) {
   speak(sentenceFor(question));
   persist();
   render();
+}
+
+function goHome() {
+  closeExtra(); screen = 'home'; feedback = ''; render();
+}
+
+function finishVideo(results, startedAt) {
+  if (student?.id) {
+    const id = crypto.randomUUID();
+    state.queue[id] = { id, game: { id: 'lesson8_video' }, startedAt, completedAt: new Date().toISOString(),
+      score: 10, totalRounds: 1, results, stars: 3 };
+  }
+  persist();
+  goHome();
+  sync();
 }
 
 function finish() {
@@ -289,7 +310,9 @@ app.addEventListener('click', event => {
     state.sound = true; persist(); $('sound').textContent = 'Sound on';
     speak(value); return;
   }
-  if (action === 'home') { screen = 'home'; feedback = ''; render(); return; }
+  if (action === 'missing') { screen = 'extra'; openMissing(app, { speak, shapeSvg }); return; }
+  if (action === 'search' || action === 'speaking') { screen = 'extra'; (action === 'search' ? openSearch : openSpeaking)(app, { speak, shapeSvg, student, name: student?.display_name, done: finishVideo, home: goHome }); return; }
+  if (action === 'home') { closeExtra(); screen = 'home'; feedback = ''; render(); return; }
   if (action === 'explore') { screen = 'explore'; render(); return; }
   if (action === 'open-game') { activeGame = value; screen = 'tutorial'; render(); return; }
   if (action === 'sample') { session = makeSession(activeGame, 1); screen = 'question'; feedback = ''; persist(); render(); return; }
@@ -327,6 +350,7 @@ $('sound').addEventListener('click', () => {
 $('speed').addEventListener('click', () => { state.slow = !state.slow; persist(); render(); });
 window.addEventListener('online', sync);
 window.addEventListener('pagehide', () => {
+  closeExtra();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 });
 
