@@ -9,7 +9,7 @@ const data = {
   colors5: [['What color is it? — It’s blue.', 'The car is red.'], ['Hỏi màu: <b>What color is it?</b> Trả lời: <b>It’s + màu.</b>', 'Nói đồ vật có màu gì: <b>The + đồ vật + is + màu.</b>']],
   shapes: [['What shape is it? — It is a circle.'], ['<b>shape</b> nghĩa là “hình”.', 'Trả lời: <b>It is a + tên hình.</b>']],
   shapes7: [['What shape is it? — It is a star.', 'What shape is it? — It is an oval.'], ['<b>a</b> đứng trước âm phụ âm: a star, a heart, a diamond.', '<b>an</b> đứng trước âm nguyên âm: an oval.']],
-  shapes8: [['What shape is it? — It is an oval.', 'How many stars? — There are two stars.'], ['Một hình: <b>It is a/an + tên hình.</b>', '<b>How many</b> nghĩa là “có bao nhiêu”.', 'Một: <b>There is a star.</b> Từ hai trở lên: <b>There are two stars</b> (thêm s).']]
+  shapes8: [['What do you see? — I see a star.', 'What shape is it? — It is an oval.', 'How many stars? — There are two stars.'], ['Bạn nhìn thấy gì: <b>I see a/an + tên hình.</b>', 'Đây là hình gì: <b>It is a/an + tên hình.</b>', '<b>How many</b> nghĩa là “có bao nhiêu”.', 'Một: <b>There is a star.</b> Từ hai trở lên: <b>There are two stars</b> (thêm s).']]
 };
 
 export function grammarBox(id) {

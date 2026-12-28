@@ -110,7 +110,7 @@ function renderTutorial() {
   const game = gameById(activeGame);
   return `<section class="panel">
     <span class="tag">HOW TO PLAY</span><h1>${game.title}</h1>
-    <p>${game.steps}</p>${game.id === 'article' ? ovalRule : ''}<p>${game.count} questions · Up to 3 stars</p>
+    <p>${game.steps}</p><p>${game.count} questions · Up to 3 stars</p>
     ${bannerForGame(game.id)}
     <div class="row">${button('Try 1 question', 'sample', '', '')} ${button('Start exercise', 'start', '', 'primary')} ${button('Back', 'home')}</div>
   </section>`;
@@ -172,7 +172,7 @@ function renderQuestion() {
       <input class="answer-input" id="answer-input" autocomplete="off" placeholder="Write the shape name" value="${escapeHtml(session.answer)}" ${locked ? 'disabled' : ''}>
       ${button('Check answer', 'check', '', 'primary')}`;
   } else if (session.kind === 'article') {
-    content = `${shapeSvg(question.shape, '#f5b5ce')}${ovalRule}<h2>It is ___ ${question.shape}.</h2>
+    content = `${shapeSvg(question.shape, '#f5b5ce')}<h2>It is ___ ${question.shape}.</h2>
       <div class="options">${choice('a', 'a')}${choice('an', 'an')}</div>`;
   } else if (session.kind === 'read') {
     content = `<h2>${question.sentence}</h2>${button('🔊 Listen', 'say', question.sentence)}<p>Choose the matching shape.</p>
@@ -237,7 +237,6 @@ function submit(value) {
   if (correct) session.score += 1;
   session.locked = true;
   feedback = correct ? 'Correct! Well done.' : `Good try. Correct answer: ${question.expected}`;
-  if (question.shape === 'oval' && session.kind === 'article') feedback += ' — Nhớ nhé: AN OVAL!';
   speak(sentenceFor(question));
   persist();
   render();
