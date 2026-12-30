@@ -39,7 +39,8 @@ lessons.colors2 = {
         ['colors2_read', 'Read & Color'],
         ['colors2_match', 'Match It!'],
         ['colors2_yesno', 'Yes or No'],
-        ['colors2_spell', 'Spell the Color']
+        ['colors2_spell', 'Spell the Color'],
+        ['lesson4_video', 'Quay video']
     ]
 };
 

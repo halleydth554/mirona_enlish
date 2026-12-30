@@ -71,3 +71,15 @@ body.l4 header a{color:#c2417e}
 #color-app .cw-no{background:#ffe8e8;border-color:#f0aeae;box-shadow:0 3px 0 #f0aeae}
 #color-app .cw-letters button{min-width:52px;font-size:26px;text-transform:lowercase}
 #color-app .cw-slots{letter-spacing:6px;text-transform:lowercase}
+
+/* Chuột chũi: giữ nền cỏ, viền mũ đậm để mũ trắng nhìn rõ */
+#color-app .mole-game .mole-hole{background:#8fd45a;border:0;box-shadow:none;padding:0}
+#color-app .mole-game .mole i{border-color:#3a2d4d}
+
+/* Bài speaking (quay video) */
+#color-app .panel{background:#fff;border:2px solid #f0e2f5;border-radius:30px;padding:clamp(18px,4vw,34px);text-align:center}
+#color-app .primary{background:#c2417e;border-color:#b0376f;color:#fff;box-shadow:0 4px 0 #8f2a59}
+#color-app .big-text{font-size:21px}
+#color-app video{width:min(100%,480px);border-radius:18px;background:#3a2d4d}
+#color-app a.save{display:inline-block;margin:8px;font-weight:800}
+#color-app [hidden]{display:none!important}

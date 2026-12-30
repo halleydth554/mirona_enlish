@@ -5,6 +5,8 @@ import {saveAttempt} from '../js/services/backend.js';
 import {colors,games} from './config.js';
 import {enterLesson,formatStudentProfile} from '../js/services/student-profile.js';
 import {stopSpeech,isSpeechSupported} from '../js/core/speech.js';
+import {mountVideo} from '../unit/video.js';
+import {mountMole} from '../colors/mole.js';
 
 const app=document.querySelector('#color-app'), student=enterLesson();
 const names=Object.keys(colors);
@@ -33,9 +35,27 @@ function queueResult(){
 async function syncResults(){
   if(!student?.id||syncing)return;
   syncing=true;
-  try{for(const [id,attempt] of Object.entries(state.queue)){await saveAttempt(attempt);delete state.queue[id];persist()}}
-  catch(error){console.warn('Lesson 4 sync failed:',error)}
+  try{for(const [id,attempt] of Object.entries(state.queue)){
+    try{await saveAttempt(attempt);delete state.queue[id];persist()}
+    catch(error){console.warn('Lesson 4 sync failed:',error)}
+  }}
   finally{syncing=false;if(screen==='home'||screen==='result')render()}
+}
+
+/* ---------- game vui + bài speaking ---------- */
+let stopVideo=null,stopMole=null;
+function openMole(){stop();screen='mole';stopMole=mountMole(app,{colors,say,onHome:()=>navigate('home')})}
+function openVideo(){
+  stop();screen='video';
+  stopVideo=mountVideo(app,{student,unitNumber:4,
+    sentences:['What color do you like?',...names.map(c=>`I like ${c}.`),"I don't like black."],
+    intro:'Giới thiệu tên, cầm đồ vật có màu lên, hỏi và trả lời. Cuối cùng nói màu con thích và không thích (tối đa 60 giây):',
+    onHome:()=>navigate('home'),onDone:finishVideo});
+}
+function finishVideo(results,startedAt){
+  state.best.video={accuracy:100};
+  if(student?.id){const id=crypto.randomUUID();state.queue[id]={id,game:{id:'lesson4_video'},startedAt,completedAt:new Date().toISOString(),score:10,totalRounds:1,results,stars:3}}
+  persist();navigate('home');syncResults();
 }
 
 /* ---------- speech ---------- */
@@ -90,8 +110,8 @@ function questions(kind,count){
 
 /* ---------- screens ---------- */
 function home(){
-  const enabled=games.filter(g=>g.enabled),done=enabled.filter(g=>state.best[g.id]).length;
-  return `<section class="cw-panel cw-hero"><div class="cw-eyebrow">LESSON 04 · COLORS</div><div class="cw-palette" aria-hidden="true">${names.map(dot).join('')}</div><div class="cw-large">${art('pig','pink')}</div><h1>Color World 2</h1><p>Pink, black, white, brown, gray and orange!</p><b class="cw-badge">${done}/${enabled.length} challenges completed</b></section><section class="cw-panel cw-menu">${btn(`${art('flower','orange')}<span><b>Explore</b></span>`,'explore','','cw-game')}${s&&!s.done?btn('Continue my game','resume','','cw-primary'):''}${enabled.map(g=>btn(`${art(g.icon,'pink')}<span><b>${g.title}</b><small>${g.count} questions ${state.best[g.id]?' · '+state.best[g.id].accuracy+'% best':''}</small></span>`,'tutorial',g.id,'cw-game')).join('')}<p class="cw-sync">${Object.keys(state.queue).length?'Results pending sync. Please check your connection.':'Completed games are synced to your teacher.'}</p></section>`;
+  const enabled=games.filter(g=>g.enabled),done=enabled.filter(g=>state.best[g.id]).length+(state.best.video?1:0);
+  return `<section class="cw-panel cw-hero"><div class="cw-eyebrow">LESSON 04 · COLORS</div><div class="cw-palette" aria-hidden="true">${names.map(dot).join('')}</div><div class="cw-large">${art('pig','pink')}</div><h1>Color World 2</h1><p>Pink, black, white, brown, gray and orange!</p><b class="cw-badge">${done}/${enabled.length+1} challenges completed</b></section><section class="cw-panel cw-menu">${btn(`${art('flower','orange')}<span><b>Explore</b></span>`,'explore','','cw-game')}${s&&!s.done?btn('Continue my game','resume','','cw-primary'):''}${enabled.map(g=>btn(`${art(g.icon,'pink')}<span><b>${g.title}</b><small>${g.count} questions ${state.best[g.id]?' · '+state.best[g.id].accuracy+'% best':''}</small></span>`,'tutorial',g.id,'cw-game')).join('')}${btn(`${art('rabbit','orange')}<span><b>Whack-a-Mole</b><small>🔨 Listen and hit the right color</small></span>`,'mole','','cw-game')}${btn(`${art('balloon','pink')}<span><b>Speaking</b><small>🎥 Say it and record a video${state.best.video?' · ✓ done':''}</small></span>`,'video','','cw-game')}<p class="cw-sync">${Object.keys(state.queue).length?'Results pending sync. Please check your connection.':'Completed games are synced to your teacher.'}</p></section>`;
 }
 function explore(){
   const c=names[selected];
@@ -113,6 +133,7 @@ function viewGame(d,practice=false){
 }
 function render(){
   document.querySelector('#sound').textContent=state.sound?'Sound on':'Sound off';
+  if(screen==='mole'||screen==='video')return;
   app.innerHTML=screen==='home'?home():screen==='explore'?explore():screen==='tutorial'?tutorialView():screen==='sample'?viewGame(sample,true):screen==='game'?viewGame(s):`<section class="cw-panel cw-hero"><h1>Wonderful work!</h1><h2>${Math.round(s.score/s.questions.length*100)}% correct on the first try</h2><p>${s.questions.length} questions completed. Keep learning!</p>${btn('Play again','tutorial',s.kind)} ${btn('Back to map','home','','cw-primary')}</section>`;
   if(storageError)app.insertAdjacentHTML('beforeend','<p role="alert">Progress could not be saved on this device.</p>');
 }
@@ -121,7 +142,7 @@ function render(){
 const blank=()=>({correct:false,tries:0,tokens:[],paint:null,feedback:'',fills:[null,null,null],matched:[],sel:null,wrong:0});
 function newSession(id,qs){return {id:crypto.randomUUID(),startedAt:new Date().toISOString(),kind:id,questions:qs,i:0,score:0,results:[],done:false,...blank()}}
 function prompt(d){const q=d.questions[d.i];return d.kind==='read'||d.kind==='match'?q.items.map(it=>sentence(it.o,it.c)).join(' '):d.kind==='yesno'?sentence(q.o,q.claim):q.c}
-function navigate(to){stop();audioStatus='';screen=to;render()}
+function navigate(to){stop();stopMole?.();stopVideo?.();stopMole=stopVideo=null;audioStatus='';screen=to;render()}
 function record(d,answer,ok,question,expected){d.tries++;d.results.push({round:d.i+1,answer,correct:ok,try:d.tries,question,expected})}
 function answer(d,value,ok,question,expected){
   if(d.correct)return;
@@ -135,6 +156,8 @@ app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a,v=b.dataset.v,d=screen==='sample'?sample:s,save=()=>{if(screen==='game')persist()};
   try{switch(a){
+    case'mole':openMole();break;
+    case'video':openVideo();break;
     case'home':persist();navigate('home');break;
     case'explore':navigate('explore');break;
     case'color':selected=Number(v);stop();render();say(names[selected]);break;
@@ -172,7 +195,7 @@ app.addEventListener('click',async e=>{
 if(student){
   document.querySelector('#student').textContent=formatStudentProfile(student);
   document.querySelector('#sound').onclick=()=>{state.sound=!state.sound;stop();audioStatus='';persist();render()};
-  window.addEventListener('pagehide',()=>{stop();persist()});
+  window.addEventListener('pagehide',()=>{stop();stopMole?.();stopVideo?.();persist()});
   render();
 }
 if(student?.id){
